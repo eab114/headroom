@@ -114,9 +114,12 @@ h1:focus-visible,#card:focus-visible{outline:3px solid var(--focus);outline-offs
 .mark svg{position:absolute;left:50%;top:-8px;margin-left:-5px}
 .mark svg path{stroke:var(--eyebrow)}
 .deco{display:none}
-.hero.ans{height:auto;min-height:168px;padding:26px 66px 90px 20px}
-.hero.ans .eyebrow{position:relative}
-.hero.ans h1{position:relative;margin-top:6px;font:700 30px/1.12 var(--f-num);letter-spacing:-.01em;color:var(--ink)}
+.hero.ans{height:auto;min-height:168px;padding:26px 20px 90px}
+.hero.ans .eyebrow,.hero.ans h1{position:relative;margin-right:46px}
+.hero.ans h1{margin-top:6px;font:700 30px/1.12 var(--f-num);letter-spacing:-.01em;color:var(--ink)}
+.hero.ans .lead{position:relative;margin-top:10px}
+.hero.ans.pic{min-height:0;padding-bottom:0}
+.hero.ans.pic .deco{display:none}
 html[data-look="a"] .deco{display:block;position:absolute;left:0;bottom:0;width:100%;height:92px}
 html[data-look="a"] .hero:not(.tall):not(.ans) .deco{height:46px}
 html[data-look="a"] .hero.ans .deco{height:74px}
@@ -124,11 +127,12 @@ html[data-look="a"] .hero::before{content:"";position:absolute;left:0;top:0;righ
 html[data-look="b"] .hero{background:radial-gradient(circle at 80% 152%,rgba(255,255,255,0) 0 87px,#FFFFFF 88px 90px,rgba(255,255,255,0) 91px),radial-gradient(circle at 80% 152%,rgba(255,169,90,.5) 0,rgba(255,169,90,0) 78px)}
 html[data-look="b"] .hero.tall{background:radial-gradient(circle at 74% 60%,rgba(255,255,255,0) 0 89px,#FFFFFF 90px 92px,rgba(255,255,255,0) 93px),radial-gradient(circle at 74% 60%,rgba(255,169,90,0) 0 40px,#FFA95A 41px 47px,rgba(255,169,90,0) 48px),radial-gradient(circle at 74% 60%,rgba(255,128,64,.3) 0,rgba(255,128,64,0) 88px)}
 html[data-look="b"] .hero.ans{background:radial-gradient(circle at 84% 118%,rgba(255,255,255,0) 0 97px,#FFFFFF 98px 100px,rgba(255,255,255,0) 101px),radial-gradient(circle at 84% 118%,rgba(255,169,90,.55) 0,rgba(255,169,90,0) 86px);padding-bottom:64px}
+html[data-look="b"] .hero.ans.pic{background:none;padding-bottom:0}
 html[data-look="c"] .hero{height:84px;border-bottom:2px solid var(--ink)}
 html[data-look="c"] .hero.tall{height:150px}
 html[data-look="c"] .hero.tall .mark{top:auto;bottom:14px;font:700 58px/1 var(--f-num);letter-spacing:-.04em}
 html[data-look="c"] .hero.tall .mark svg{width:16px;height:21px;top:-13px;margin-left:-9px}
-html[data-look="c"] .hero.ans{height:auto;min-height:0;padding:30px 66px 22px 20px}
+html[data-look="c"] .hero.ans,html[data-look="c"] .hero.ans.pic{height:auto;min-height:0;padding:30px 20px 22px}
 html[data-look="c"] .hero.ans h1{font-size:44px;line-height:1.02;letter-spacing:-.03em;margin-top:10px}
 
 /* sheet and type */
@@ -242,7 +246,7 @@ html[data-look="a"] .amps.over .room{background:rgba(84,14,22,.72);border-color:
 .ha{animation:halo 3.2s ease-in-out infinite alternate}
 .nt .ly,.nt .lab,.nt .ceil,.nt .ovt{transition:none}
 .ceil{position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;background:#FFFFFF;box-shadow:0 0 14px rgba(255,255,255,.85),0 0 0 1px rgba(9,12,38,.22);transition:transform .55s var(--ease)}
-.ceil span{position:absolute;left:22px;top:-11px;height:24px;padding:0 10px;border-radius:999px;background:#0D1030;border:1px solid rgba(255,255,255,.78);color:#FFFFFF;font-size:12px;font-weight:600;display:flex;align-items:center;white-space:nowrap}
+.ceil > span{position:absolute;left:22px;top:-11px;height:24px;padding:0 10px;border-radius:999px;background:#0D1030;border:1px solid rgba(255,255,255,.78);color:#FFFFFF;font-size:12px;line-height:22px;font-weight:600;white-space:nowrap}
 .ovt{position:absolute;right:22px;top:0;height:24px;margin-top:-28px;padding:0 10px;border-radius:999px;background:#FFFFFF;color:#A1241B;font-size:12px;font-weight:700;display:flex;align-items:center;white-space:nowrap;transition:transform .55s var(--ease),opacity .25s}
 .ovt.off{opacity:0}
 .lab{position:absolute;left:22px;right:22px;top:0;height:24px;margin-top:-12px;display:flex;align-items:center;gap:8px;color:#1A1F3D;font-size:15px;font-weight:600;transition:transform .55s var(--ease),opacity .25s,padding-left .3s var(--ease)}
@@ -375,32 +379,74 @@ html[data-look="a"] .dock .back{width:100%;margin-left:0}
 .dock :focus-visible{outline-color:#FFFFFF}
 
 /* the answer */
-.lead{font-size:15px;line-height:1.45}
+.lead{font-size:15.5px;line-height:1.45}
 html[data-look="c"] .lead{font-size:17px;line-height:1.4}
 .acard{border:1px solid var(--hair);border-radius:var(--r-card);background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 html[data-look="c"] .acard{background:none;border:0;border-top:2px solid var(--ink);padding:12px 0 4px}
 .acard p{font-size:13.5px;line-height:1.4;color:var(--ink2)}
-.band{position:relative;height:30px}
-.band .track{position:absolute;left:0;right:0;top:8px;height:14px;border-radius:999px;background:var(--b-track);box-shadow:inset 0 0 0 1.5px var(--b-line)}
-.band .span{position:absolute;top:8px;height:14px;min-width:8px;border-radius:999px}
-.band .span.fits{background:var(--b-fits)}
-.band .span.close{background:var(--b-close)}
-.band .span.over{background:var(--b-over)}
-.band .mark2{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--b-mark)}
-html[data-look="c"] .band .track,html[data-look="c"] .band .span,html[data-look="c"] .mini .b{border-radius:0}
 .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.4}
 .kv b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kv.sep{border-top:1px solid var(--hair);padding-top:6px}
-.mini{display:flex;flex-direction:column;gap:8px}
-.mini .lab2{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
-.mini .lab2 .red{color:var(--bad)}
-.mini .lab2 .green{color:var(--ok)}
-.mini .b{position:relative;height:16px;margin-top:4px;border-radius:999px;background:var(--b-track);box-shadow:inset 0 0 0 1.5px var(--b-line);overflow:hidden}
-.mini .b i{position:absolute;top:0;bottom:0;display:block}
-.mini .b .f{left:0;background:var(--b-fill)}
-.mini .b .f.red{background:var(--b-over)}
-.mini .b .c{width:2.5px;background:var(--b-mark)}
-.mini .key{font-size:12px;font-weight:600;color:var(--ink2);text-align:right}
+/* the answer's two pictures: the count in the hero, real use in its card. One set of words, drawn three ways. */
+.wl,.pws{display:none}
+html[data-look="a"] .wa,html[data-look="b"] .wb,html[data-look="c"] .wc{display:inline}
+.vp{position:relative;margin:16px -20px 0}
+.vp[hidden]{display:none}
+@keyframes rise{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.rise{animation:rise .7s var(--ease) both}
+.pop{animation:pop .6s var(--ease) both}
+.bar.swell{transform-origin:0 50%;animation:grow .6s var(--ease) both}
+/* a: the pile under the line */
+html[data-look="a"] .vp{height:254px;overflow:hidden}
+html[data-look="a"] .vp svg{position:absolute;left:0;top:0;display:block}
+.vp .ceil > span{left:auto;right:22px}
+.lab.lf b{margin-left:0}
+.lab.gl.lf .gp b{margin-left:2px;color:#FFC2C2;font-size:14px;font-weight:700}
+.lab.gl.lf.ok .gp b{color:#FFE9A8}
+/* b: the ring */
+html[data-look="b"] .vp{margin-top:14px;padding:0 20px 42px;display:flex;flex-direction:column;align-items:center;gap:6px}
+html[data-look="b"] .vp svg{display:block;width:260px;max-width:76%;height:auto}
+.ptag{height:26px;padding:0 11px;border-radius:999px;background:rgba(13,16,48,.8);border:1px solid rgba(255,255,255,.72);color:#FFFFFF;font-size:12px;font-weight:600;display:flex;align-items:center;white-space:nowrap}
+.bp-k{font-size:13px;font-weight:600;fill:#D5D8EA}
+.bp-n{font-family:var(--f-num);font-size:31px;font-weight:700;fill:#FFFFFF;letter-spacing:-.02em}
+.bp-n.one{font-size:48px}
+.ub-n{font-family:var(--f-num);font-size:21px;font-weight:700;fill:#FFFFFF}
+/* c: the number and the bar */
+html[data-look="c"] .vp{margin:20px 0 0}
+.cnum{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.cnum b{font:700 46px/1 var(--f-num);letter-spacing:-.03em;white-space:nowrap}
+.cnum span{font-size:14px;color:var(--ink2)}
+html[data-look="c"] .vp .bar{margin-top:18px}
+/* real use */
+.use{position:relative}
+.sc-t{font-size:13px;line-height:1.3;font-weight:600}
+.sc-v{font-size:13px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-v.red{color:var(--bad)}
+.sc-v.green{color:var(--ok)}
+.acard .key{font-size:12px;font-weight:600;color:var(--ink2);text-align:right}
+html[data-look="a"] .use,html[data-look="b"] .use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;row-gap:6px}
+html[data-look="a"] .use.one,html[data-look="b"] .use.one{grid-template-columns:minmax(0,1fr)}
+html[data-look="a"] .scn,html[data-look="b"] .scn{display:contents}
+html[data-look="a"] .scn > *,html[data-look="b"] .scn > *{grid-column:1}
+html[data-look="a"] .scn:nth-child(2) > *,html[data-look="b"] .scn:nth-child(2) > *{grid-column:2}
+html[data-look="a"] .sc-t,html[data-look="b"] .sc-t{grid-row:1;align-self:end}
+html[data-look="a"] .sc-d,html[data-look="b"] .sc-d{grid-row:2;position:relative}
+html[data-look="a"] .sc-v,html[data-look="b"] .sc-v{grid-row:3}
+html[data-look="a"] .sc-d{height:132px;border-radius:10px 10px 0 0;overflow:hidden;background:rgba(255,255,255,.05)}
+html[data-look="a"] .sc-d svg{display:block;width:100%;height:132px}
+.sc-n{position:absolute;left:0;right:0;margin-top:-9px;text-align:center;font-size:12px;line-height:18px;font-weight:600;color:#1A1F3D;pointer-events:none}
+.use .ceil{position:relative;left:auto;right:auto;top:auto;grid-column:1 / -1;grid-row:2;align-self:start;z-index:1;transition:none}
+.use .ceil > span{left:auto;right:8px}
+html[data-look="b"] .sc-t,html[data-look="b"] .sc-v{text-align:center}
+html[data-look="b"] .sc-d svg{display:block;width:100%;max-width:176px;height:auto;margin:0 auto}
+html[data-look="b"] .use.one .sc-d svg{max-width:212px}
+html[data-look="c"] .use{display:flex;flex-direction:column;gap:14px}
+html[data-look="c"] .scn{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}
+html[data-look="c"] .sc-t{grid-column:1;grid-row:1}
+html[data-look="c"] .sc-v{grid-column:2;grid-row:1;text-align:right}
+html[data-look="c"] .sc-d{grid-column:1 / -1;grid-row:2;padding:15px 0 9px}
 .ways{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
 .ways li{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:10px 12px}
 html[data-look="a"] .ways li,html[data-look="b"] .ways li{border-color:var(--hair)}
@@ -447,6 +493,8 @@ details ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
   html[data-look="c"] .amps b{font-size:112px}
   .lab .tg{display:none}
   .lab{font-size:14px}
+  .pwl{display:none}
+  .pws{display:inline}
   .btn{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -454,8 +502,8 @@ details ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
 }
 @media (forced-colors:active){
   .opt input:checked + .box,.lk input:checked ~ .nm{outline:3px solid Highlight;outline-offset:-3px}
-  .bar .sg,.mini .b .f,.band .span,.trk i{background:Highlight}
-  .bar .cap,.mini .b .c,.band .mark2,.ceil{background:CanvasText}
+  .bar .sg,.trk i{background:Highlight}
+  .bar .cap,.ceil{background:CanvasText}
 }
 </style>
 </head>
@@ -654,10 +702,12 @@ details ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
 
 <!-- The answer -->
 <section class="step" id="s-answer" aria-labelledby="h-answer" hidden>
-  <div class="hero ans">
+  <div class="hero ans" id="ans-hero">
     <svg class="deco" aria-hidden="true" focusable="false" viewBox="0 0 390 90" preserveAspectRatio="none"><path d="M0,30q49,-14 98,0t98,0t98,0t98,0V90H0Z" fill="#FFE08A"/><path d="M0,52q65,12 130,0t130,0t130,0V90H0Z" fill="#FFA95A"/><path d="M0,72q49,-8 98,0t98,0t98,0t98,0V90H0Z" fill="#F5704A"/></svg>
     <p class="eyebrow">Your answer</p>
     <h1 id="h-answer" tabindex="-1"></h1>
+    <p class="lead" id="ans-lead"></p>
+    <div class="vp" id="ans-pic" role="img" aria-label="" hidden></div>
   </div>
   <div class="sheet" id="answer-body"></div>
 </section>
@@ -896,6 +946,8 @@ var Headroom = (function () {
     if (keep) { try { window.localStorage.setItem(LKEY, l); } catch (e) {} }
     /* the words in the dock are the same in every look, so only the sizes and the drawing are done again */
     if (cur === 'day' && D) { sizeDay(); vizStart(); renderDay(); }
+    /* on the answer screen the two pictures are drawn again in the new look. The words stay as they are. */
+    if (cur === 'answer') drawAnswer();
   }
   function lookOpen(on) {
     var b = $('look-btn'), p = $('look-pop'), r;
@@ -1472,11 +1524,13 @@ var Headroom = (function () {
         if (k === slot) { v = total; n = nw; }
         d0 = 90 + k * 3.75 + 0.55; d1 = d0 + 2.65; live = k <= slot;
         ro = rr(v); rn = Math.min(R, rr(v - n));
+        if (v > D.R) ro = Math.max(ro, R + 2.5);   /* even one amp over has to show past the ring */
         if (rn > r0) P[live ? 'past' : 'fut'] += sector(cx, cy, r0, rn, d0, d1);
         if (n > 0 && Math.min(ro, R) > rn + 0.5) P[live ? 'nw' : 'futn'] += sector(cx, cy, rn + 1, Math.min(ro, R), d0, d1);
         if (ro > R + 0.5) P.over += sector(cx, cy, R, ro, d0, d1);
         if (pend && k >= slot && 360 + k * 15 < D.m.moment + 240) {
           top = rr(v + pend);
+          if (v + pend > D.R) top = Math.max(top, R + 2.5);
           if (Math.min(top, R) > Math.min(ro, R) + 2) P.gh += sector(cx, cy, Math.min(ro, R) + 1.5, Math.min(top, R), d0, d1);
           if (top > R + 0.5 && top > ro) P.over += sector(cx, cy, Math.max(R, ro), top, d0, d1);
         }
@@ -1540,43 +1594,194 @@ var Headroom = (function () {
   }
   function countLine(p) { return p.strict === p.gentle ? 'Counts ' + p.strict + ' A' : 'Counts ' + p.gentle + ' to ' + p.strict + ' A'; }
   function gradeChip(g) { return '<span class="chip ' + g + '">' + (g === 'fits' ? 'Fits' : g === 'close' ? 'Close call' : 'Not enough') + '</span>'; }
-  function countCard(a) {
+  /* ---------- the answer's two pictures ----------
+     The count an electrician would make, and the busiest moment in real use. The words and the numbers are the same
+     in every look. Only the drawing changes: layers of light in A, rings in B, ink bars in C. */
+  var ANS = null;
+  var WA = '<span class="wl wa">the bright line</span><span class="wl wb">the full ring</span><span class="wl wc">the upright line</span>';
+  var WK = '<span class="wl wa">The bright line</span><span class="wl wb">The ring</span><span class="wl wc">The upright line</span>';
+  var TAG = '<span class="pwl">Your panel: </span><span class="pws">Panel: </span>';   /* the short form is for narrow screens */
+  function countOf(a) {
     var p = a.verdict === 'full' ? a.existing : a.base, R = a.rating, same = p.strict === p.gentle;
-    var max = Math.max(p.strict, R) * 1.12, l = p.gentle / max * 100, r = p.strict / max * 100, g = p.grade || a.existing.grade;
-    var label = 'Scale of amps. ' + (same ? 'The count is ' + p.strict : 'The count runs from ' + p.gentle + ' to ' + p.strict) + ' amps. Your panel is ' + R + ' amps.';
+    return {g: p.gentle, s: p.strict, R: R, same: same, grade: p.grade || a.existing.grade,
+      label: 'Scale of amps. ' + (same ? 'The count is ' + p.strict : 'The count runs from ' + p.gentle + ' to ' + p.strict) + ' amps. Your panel is ' + R + ' amps.'};
+  }
+  function useOf(a, m) {
+    var R = a.rating, at = clock(m.moment, true), k = a.kind, lv = m.lever, sc = [], text, p2;
+    function one(title, list, t) { return {title: title, list: list, t: t, amps: H.totalAt(list, t), rows: H.rowsAt(list, t)}; }
+    if (k === 'ev') {
+      p2 = H.peak(m.alt, 360, 1440);
+      sc.push(one('Car starts at ' + at, m.items, m.moment), one('Car waits until ' + hour(lv.to), m.alt, p2.at));
+      text = 'A timer in the car is a good habit. It keeps the evening calm, though it does not change the count.';
+    } else if (lv && m.nowPeak > R) {
+      p2 = H.peak(m.alt, 360, 1440);
+      sc.push(one('Everything at once, ' + at, m.items, m.moment), one(lv.key === 'dryer' ? 'Dryer waits until ' + hour(lv.to) : 'Water heater waits', m.alt, p2.at));
+      text = m.altPeak <= R ? 'Taking turns keeps the house under its limit, though it does not change the count.' : 'Even taking turns, the busiest moment is over the limit.';
+    } else {
+      sc.push(one('Busiest moment, ' + at, m.items, m.moment));
+      text = m.nowPeak > R ? 'The busiest moment is over the limit, and nothing here can wait.' : 'This is a busy day played out. The count above leaves a margin for busier ones.';
+    }
+    return {R: R, kind: k, sc: sc, text: text, max: Math.max(R, m.nowPeak, m.altPeak) * 1.14,
+      season: m.season === 'hot' ? 'a hot weekday' : m.season === 'cold' ? 'a cold weekday' : 'a busy weekday',
+      label: 'Against a ceiling of ' + R + ' amps. At ' + at + ' with everything on: ' + m.nowPeak + ' amps.' + (lv && m.altPeak < m.nowPeak ? ' If something waits: ' + m.altPeak + ' amps.' : '')};
+  }
+  function spare(amps, R) { return amps + ' A, ' + (amps > R ? (amps - R) + ' over' : (R - amps) + ' to spare'); }
+
+  /* Look A, the count: one pile of light up to the gentlest count, a striped band up to the strictest, under the bright line. */
+  var AP_H = 232;
+  function picA(c) {
+    var Hh = AP_H, px, yR, yG, yS, red = c.s > c.R, gw = [-150, -9], h, sp, rp, above = false, both = false;
+    function scale(f) { px = Hh / (Math.max(c.s, c.R) * f); yR = Hh - c.R * px; yG = Hh - c.g * px; yS = Hh - c.s * px; }
+    function spot(y0, y1, half) {
+      var ly = (y0 + y1) / 2, room = y1 - y0, up, dn;
+      if (yR > y0 && yR < y1) { up = yR - y0; dn = y1 - yR; room = Math.max(up, dn); ly = dn >= up ? Math.max(yR + half + 2, yR + dn / 2) : Math.min(yR - half - 2, yR - up / 2); }
+      return {y: ly, room: room};
+    }
+    scale(1.14);
+    if (!c.same) {
+      rp = spot(yS, yG, 15);
+      /* a striped band too thin to hold its own name comfortably: the name sits in the sky just above it, and the picture leaves sky for it.
+         Under the line there may be no sky to spare: then the band keeps the name if it can, or the pile names both counts. */
+      if (rp.room < 42) {
+        if (c.s >= c.R) { above = true; scale(1.24); }
+        else if (yS - yR >= 56) above = true;
+        else if (rp.room < 34) both = true;
+      }
+    }
+    var solid = function (fill) { return '<g transform="translate(0 ' + yG.toFixed(1) + ')"><g class="d1"><path' + (fill ? ' fill="' + fill + '"' : '') + ' d="' + wave(WAVES[3], true) + '"/>' + (fill ? '<path class="crest" d="' + wave(WAVES[3], false) + '"/>' : '') + '</g></g>'; };
+    var range = function (fill, ok) { return c.same ? '' : '<g transform="translate(0 ' + yS.toFixed(1) + ')"><g class="d0"><g class="br"><path fill="' + fill + '" d="' + wave(gw, true) + '"/><path class="dash' + (ok ? ' ok' : '') + '" d="' + wave(gw, false) + '"/></g></g></g>'; };
+    h = '<svg aria-hidden="true" focusable="false" width="100%" height="' + (Hh + 22) + '"><defs>' + stripes('ap-sr', '#FF6B6B') + stripes('ap-so', '#FFE08A') + stripes('ap-sh', '#FF6B6B', 0.42, 0.96) +
+      '<linearGradient id="ap-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + (Hh - yG).toFixed(1) + '"><stop offset="0" stop-color="#FFDA80"/><stop offset=".5" stop-color="#FFB35F"/><stop offset="1" stop-color="#F5704A"/></linearGradient>' +
+      '<clipPath id="ap-lo"><rect x="0" y="' + yR.toFixed(1) + '" width="3000" height="' + (Hh - yR).toFixed(1) + '"/></clipPath><clipPath id="ap-hi"><rect x="0" y="0" width="3000" height="' + yR.toFixed(1) + '"/></clipPath></defs>' +
+      '<g class="rise"><g clip-path="url(#ap-lo)">' + range('url(#ap-s' + (red ? 'r' : 'o') + ')', !red) + solid('url(#ap-g)') + '</g>' +
+      '<g clip-path="url(#ap-hi)" fill="#FF6B6B">' + range('url(#ap-sh)', false) + solid('') + '</g></g>' +
+      '<rect x="0" y="' + Hh + '" width="100%" height="22" fill="#24102F"/></svg>';
+    h += '<div class="ceil" style="transform:translateY(' + yR.toFixed(1) + 'px)"><span>' + TAG + c.R + ' A</span></div>';
+    sp = spot(yG, Hh, 10);
+    if (sp.room >= 22) h += '<div class="lab lf" style="transform:translateY(' + sp.y.toFixed(1) + 'px)"><span class="nm">' + (c.same ? 'The count' : both ? 'Counts' : 'Gentlest count') + '</span><b>' + (both ? c.g + ' to ' + c.s : c.g) + ' A</b></div>';
+    if (!c.same && !both) h += '<div class="lab gl lf' + (red ? '' : ' ok') + '" style="transform:translateY(' + (above ? yS - 26.5 : rp.y).toFixed(1) + 'px)"><span class="gp">Strictest count<b>' + c.s + ' A</b></span></div>';
+    return h;
+  }
+  /* Look B, the count: the full ring is the panel. The count fills it, and whatever is past full goes round again outside, in red. */
+  function picB(c) {
+    var R = c.R, cx = 130, cy = 130, r1 = 90, r2 = 113, f = function (a) { return Math.max(0, Math.min(1, a / R)); };
+    var g1 = f(c.g), s1 = f(c.s), og = c.g > R ? f(c.g - R) : 0, os = c.s > R ? f(c.s - R) : 0, h;
+    function arc(r, w, from, to, stroke) {
+      var C = 2 * Math.PI * r;
+      if (to - from < 0.002) return '';
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + stroke + '" stroke-width="' + w + '" stroke-dasharray="' + ((to - from) * C).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-from * C).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+    }
+    h = '<svg class="pop" aria-hidden="true" focusable="false" viewBox="0 0 260 260"><defs>' +
+      '<linearGradient id="bp-g" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="220" y2="220"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#FFA95A"/><stop offset="1" stop-color="#F5704A"/></linearGradient>' +
+      '<pattern id="bp-so" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="#FFE08A" fill-opacity=".22"/><rect width="4" height="10" fill="#FFE08A" fill-opacity=".8"/></pattern>' +
+      '<pattern id="bp-sr" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="#FF6B6B" fill-opacity=".3"/><rect width="4" height="10" fill="#FF6B6B" fill-opacity=".95"/></pattern>' +
+      '<filter id="bp-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>' +
+      '<circle class="ha" cx="' + cx + '" cy="' + cy + '" r="' + r1 + '" fill="none" stroke="' + (og ? '#FF6B6B' : '#FFFFFF') + '" stroke-width="10" opacity=".4" filter="url(#bp-bl)"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1 + '" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="18"/>' +
+      arc(r1, 18, 0, g1, 'url(#bp-g)') + (c.same ? '' : arc(r1, 18, g1, s1, 'url(#bp-so)')) +
+      (os ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r2 + '" fill="none" stroke="#FF6B6B" stroke-opacity=".2" stroke-width="10"/>' + arc(r2, 10, 0, og, '#FF6B6B') + arc(r2, 10, og, os, 'url(#bp-sr)') : '') +
+      '<path d="M' + cx + ' ' + (cy - r1 - 13) + 'v26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
+      '<text class="bp-k" x="' + cx + '" y="' + (cy - (c.same ? 30 : 22)) + '" text-anchor="middle">Counts</text>' +
+      '<text class="bp-n' + (c.same ? ' one' : '') + '" x="' + cx + '" y="' + (cy + (c.same ? 17 : 14)) + '" text-anchor="middle">' + (c.same ? c.s : c.g + ' to ' + c.s) + '</text>' +
+      '<text class="bp-k" x="' + cx + '" y="' + (cy + (c.same ? 41 : 38)) + '" text-anchor="middle">amps</text></svg>';
+    return '<p class="ptag">Your panel: ' + R + ' A</p>' + h;
+  }
+  /* Look C, the count: the number, then a bar in ink. Solid to the gentlest count, striped to the strictest, a mark at the ceiling. */
+  function picC(c) {
+    var max = Math.max(c.s, c.R) * 1.12, w = function (a) { return Math.min(100, a / max * 100); }, red = c.s > c.R, h;
+    h = '<p class="cnum"><b>' + (c.same ? c.s : c.g + ' to ' + c.s) + '</b><span> A counted</span></p><div class="bar swell">' +
+      '<i class="old" style="width:' + w(Math.min(c.g, c.R)).toFixed(2) + '%"><i class="sg" style="flex-grow:1"></i></i>' +
+      (c.g > c.R ? '<i class="new red" style="left:' + w(c.R).toFixed(2) + '%;width:' + (w(c.g) - w(c.R)).toFixed(2) + '%"></i>' : '') +
+      (c.same ? '' : '<i class="new stripe' + (red ? '' : ' ok') + '" style="left:' + w(c.g).toFixed(2) + '%;width:' + (w(c.s) - w(c.g)).toFixed(2) + '%"></i>') +
+      '<i class="cap" style="left:' + w(c.R).toFixed(2) + '%"></i></div>' +
+      '<p class="legend"><span class="n' + (red ? ' red' : '') + '">' + (c.same ? '' : 'Striped: up to the strictest count') + '</span><span>ceiling ' + c.R + ' A</span></p>';
+    return h;
+  }
+
+  /* Real use. A: the pile at that moment, appliance by appliance. B: the whole day as a small dial. C: a bar with one segment per appliance. */
+  function useA(u) {
+    var Hh = 132, px = Hh / u.max, yR = Hh - u.R * px, h = '';
+    u.sc.forEach(function (s, n) {
+      var rows = s.rows.slice().sort(function (p, q) { return (p.isNew ? 9 : SLOT[p.key]) - (q.isNew ? 9 : SLOT[q.key]) || p.at - q.at; });
+      var acc = 0, tops = [], lo = '', hi = '', i, d, y, sl, nm = '', top, bot;
+      rows.forEach(function (r) { acc += r.amps; tops.push(Hh - acc * px); });
+      for (i = rows.length - 1; i >= 0; i--) {
+        y = tops[i].toFixed(1); sl = rows[i].isNew ? 6 : SLOT[rows[i].key];
+        d = 'M0,' + y + 'q12.5,' + (i % 2 ? 2.4 : -2.4) + ' 25,0t25,0t25,0t25,0';
+        lo += '<path fill="' + TINT[sl] + '" d="' + d + 'V' + (Hh + 2) + 'H0Z"/><path class="crest" vector-effect="non-scaling-stroke" d="' + d + '"/>';
+        hi += '<path d="' + d + 'V' + (Hh + 2) + 'H0Z"/>';
+        if (rows[i].isNew) {
+          top = tops[i]; bot = i ? tops[i - 1] : Hh;
+          /* the name goes in the larger part of the layer, clear of the line */
+          if (yR > top && yR < bot) { if (bot - yR >= yR - top) top = yR; else bot = yR; }
+          if (bot - top >= 18) nm = '<span class="sc-n" style="top:' + ((top + bot) / 2).toFixed(1) + 'px">' + esc(NEWNAME[u.kind] || '') + '</span>';
+        }
+      }
+      h += '<div class="scn"><p class="sc-t">' + esc(s.title) + '</p><div class="sc-d"><svg aria-hidden="true" focusable="false" viewBox="0 0 100 ' + Hh + '" preserveAspectRatio="none"><defs>' +
+        '<clipPath id="ua-lo' + n + '"><rect x="0" y="' + yR.toFixed(1) + '" width="100" height="' + (Hh - yR).toFixed(1) + '"/></clipPath><clipPath id="ua-hi' + n + '"><rect x="0" y="0" width="100" height="' + yR.toFixed(1) + '"/></clipPath></defs>' +
+        '<g class="rise"><g clip-path="url(#ua-lo' + n + ')">' + lo + '</g><g clip-path="url(#ua-hi' + n + ')" fill="#FF6B6B">' + hi + '</g></g></svg>' + nm + '</div>' +
+        '<p class="sc-v ' + (s.amps > u.R ? 'red' : 'green') + '">' + spare(s.amps, u.R) + '</p></div>';
+    });
+    return h + '<div class="ceil" style="transform:translateY(' + yR.toFixed(1) + 'px)"><span>' + TAG + u.R + ' A</span></div>';
+  }
+  function useB(u) {
+    var cx = 80, cy = 80, RR = 62, r0 = 23, cap = RR + 9, h = '';
+    var rr = function (a) { return Math.min(cap, r0 + (RR - r0) * a / u.R); };
+    u.sc.forEach(function (s, n) {
+      var slots = slotsOf(s.list), P = {night: '', old: '', nw: '', over: ''}, any = false, k, v, nw, d0, d1, ro, rn, ang = (90 + (s.t - 360) / 4) * Math.PI / 180;
+      for (k = 0; k < 24; k++) { d0 = k * 3.75 + 0.55; P.night += sector(cx, cy, r0, r0 + 2.5, d0, d0 + 2.65); }
+      for (k = 0; k < 72; k++) {
+        v = slots[k][0]; nw = slots[k][1]; d0 = 90 + k * 3.75 + 0.55; d1 = d0 + 2.65; ro = rr(v); rn = Math.min(RR, rr(v - nw));
+        if (v > u.R) ro = Math.max(ro, RR + 2.5);   /* even one amp over has to show */
+        if (rn > r0) P.old += sector(cx, cy, r0, rn, d0, d1);
+        if (nw > 0 && Math.min(ro, RR) > rn + 0.5) P.nw += sector(cx, cy, rn + 0.6, Math.min(ro, RR), d0, d1);
+        if (ro > RR + 0.5) { P.over += sector(cx, cy, RR, ro, d0, d1); any = true; }
+      }
+      h += '<div class="scn"><p class="sc-t">' + esc(s.title) + '</p><div class="sc-d"><svg class="pop" aria-hidden="true" focusable="false" viewBox="0 0 160 160"><defs>' +
+        '<radialGradient id="ub-g' + n + '" gradientUnits="userSpaceOnUse" cx="' + cx + '" cy="' + cy + '" r="' + RR + '"><stop offset=".4" stop-color="#F5704A"/><stop offset=".62" stop-color="#FFA95A"/><stop offset=".88" stop-color="#FFE08A"/></radialGradient></defs>' +
+        '<g transform="rotate(-180 ' + cx + ' ' + cy + ')"><path fill="#FFFFFF" fill-opacity=".16" d="' + P.night + '"/><path fill="url(#ub-g' + n + ')" d="' + P.old + '"/><path fill="#FFF3C4" d="' + P.nw + '"/><path fill="#FF6B6B" d="' + P.over + '"/>' +
+        '<path stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" d="M' + (cx + (r0 + 2) * Math.sin(ang)).toFixed(1) + ' ' + (cy - (r0 + 2) * Math.cos(ang)).toFixed(1) + 'L' + (cx + (cap + 5) * Math.sin(ang)).toFixed(1) + ' ' + (cy - (cap + 5) * Math.cos(ang)).toFixed(1) + '"/>' +
+        '<circle cx="' + (cx + (cap + 5) * Math.sin(ang)).toFixed(1) + '" cy="' + (cy - (cap + 5) * Math.cos(ang)).toFixed(1) + '" r="2.6" fill="#FFFFFF"/></g>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + RR + '" fill="none" stroke="' + (any ? '#FF6B6B' : '#FFFFFF') + '" stroke-width="2"/>' +
+        '<text class="ub-n" x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle">' + s.amps + '</text></svg></div>' +
+        '<p class="sc-v ' + (s.amps > u.R ? 'red' : 'green') + '">' + spare(s.amps, u.R) + '</p></div>';
+    });
+    return h;
+  }
+  function useC(u) {
+    var w = function (a) { return Math.min(100, a / u.max * 100); }, h = '';
+    u.sc.forEach(function (s) {
+      var old = 0, nw = 0, sg = '', over = s.amps > u.R;
+      s.rows.forEach(function (r) { if (r.isNew) nw += r.amps; else { old += r.amps; sg += '<i class="sg" style="flex-grow:' + r.amps + '"></i>'; } });
+      h += '<div class="scn"><p class="sc-t">' + esc(s.title) + '</p><div class="sc-d"><div class="bar swell"><i class="old" style="width:' + w(old).toFixed(2) + '%">' + sg + '</i>' +
+        (nw ? '<i class="new" style="left:' + w(old).toFixed(2) + '%;width:' + (w(old + nw) - w(old)).toFixed(2) + '%"></i>' : '') +
+        (over ? '<i class="new red" style="left:' + w(u.R).toFixed(2) + '%;width:' + (w(s.amps) - w(u.R)).toFixed(2) + '%"></i>' : '') +
+        '<i class="cap" style="left:' + w(u.R).toFixed(2) + '%"></i></div></div><p class="sc-v ' + (over ? 'red' : 'green') + '">' + spare(s.amps, u.R) + '</p></div>';
+    });
+    return h;
+  }
+  function drawAnswer() {
+    if (!ANS) return;
+    var c = ANS.c, u = ANS.u, pic = $('ans-pic'), use = $('use-pic');
+    $('ans-hero').className = 'hero ans' + (c ? ' pic' : '');
+    pic.hidden = !c;
+    if (c) { pic.setAttribute('aria-label', c.label); pic.innerHTML = LOOK === 'a' ? picA(c) : LOOK === 'b' ? picB(c) : picC(c); }
+    else pic.innerHTML = '';
+    if (use) { use.className = 'use' + (u.sc.length === 1 ? ' one' : ''); use.innerHTML = LOOK === 'a' ? useA(u) : LOOK === 'b' ? useB(u) : useC(u); }
+  }
+  function countCard(a, c) {
     var what = a.verdict === 'full' ? ', before adding anything' : a.kind === 'ev' ? ', at ' + K.evAmps + ' amps' : a.kind === 'hpwh' ? ', for a 240 volt model' : '';
     var h = '<div class="acard"><h2 class="h2s">How an electrician counts it' + what + '</h2>';
-    h += '<div class="band" role="img" aria-label="' + esc(label) + '"><div class="track"></div><div class="span ' + g + '" style="left:' + (same ? Math.max(0, l - 1.2) : l).toFixed(2) + '%;width:' + (same ? 2.4 : r - l).toFixed(2) + '%"></div><div class="mark2" style="left:' + (R / max * 100).toFixed(2) + '%"></div></div>';
-    if (same) h += '<div class="kv"><span>The count</span><b>' + p.strict + ' A</b></div>';
-    else h += '<div class="kv"><span>Gentlest count</span><b>' + p.gentle + ' A</b></div><div class="kv"><span>Strictest count</span><b>' + p.strict + ' A</b></div>';
-    h += '<div class="kv sep"><span>Your panel, the upright line</span><b>' + R + ' A</b></div>';
-    h += '<p>' + (same ? 'The formula adds up what could run at once, with a margin for days busier than the one you watched.'
+    if (c.same) h += '<div class="kv"><span>The count</span><b>' + c.s + ' A</b></div>';
+    else h += '<div class="kv"><span>Gentlest count</span><b>' + c.g + ' A</b></div><div class="kv"><span>Strictest count</span><b>' + c.s + ' A</b></div>';
+    h += '<div class="kv sep"><span>Your panel, ' + WA + '</span><b>' + c.R + ' A</b></div>';
+    h += '<p>' + (c.same ? 'The formula adds up what could run at once, with a margin for days busier than the one you watched.'
       : 'The formula adds up what could run at once. Cities differ on what they count in full, so there are two totals.') + '</p></div>';
     return h;
   }
-  function miniBar(label, amps, R, max) {
-    var over = amps > R;
-    return '<div><div class="lab2"><span>' + esc(label) + '</span><span class="' + (over ? 'red' : 'green') + '">' + amps + ' A, ' + (over ? (amps - R) + ' over' : (R - amps) + ' to spare') + '</span></div>' +
-      '<div class="b"><i class="f' + (over ? ' red' : '') + '" style="width:' + Math.min(100, amps / max * 100).toFixed(2) + '%"></i><i class="c" style="left:' + (R / max * 100).toFixed(2) + '%"></i></div></div>';
-  }
-  function eveningCard(a, m) {
-    var R = a.rating, max = Math.max(R, m.nowPeak, m.altPeak) * 1.14, at = clock(m.moment, true), k = a.kind, lv = m.lever, h, label, text = '';
-    var season = m.season === 'hot' ? 'a hot weekday' : m.season === 'cold' ? 'a cold weekday' : 'a busy weekday';
-    h = '<div class="acard"><h2 class="h2s">In real use, on ' + season + '</h2><div class="mini" role="img" aria-label="' +
-      esc('Bars against a ceiling of ' + R + ' amps. At ' + at + ' with everything on: ' + m.nowPeak + ' amps.' + (lv && m.altPeak < m.nowPeak ? ' If something waits: ' + m.altPeak + ' amps.' : '')) + '">';
-    if (k === 'ev') {
-      h += miniBar('Car starts at ' + at, m.nowPeak, R, max) + miniBar('Car waits until ' + hour(lv.to), m.altPeak, R, max);
-      text = 'A timer in the car is a good habit. It keeps the evening calm, though it does not change the count.';
-    } else if (lv && m.nowPeak > R) {
-      label = lv.key === 'dryer' ? 'Dryer waits until ' + hour(lv.to) : 'Water heater waits';
-      h += miniBar('Everything at once, ' + at, m.nowPeak, R, max) + miniBar(label, m.altPeak, R, max);
-      text = m.altPeak <= R ? 'Taking turns keeps the house under its limit, though it does not change the count.' : 'Even taking turns, the busiest moment is over the limit.';
-    } else {
-      h += miniBar('Busiest moment, ' + at, m.nowPeak, R, max);
-      text = m.nowPeak > R ? 'The busiest moment is over the limit, and nothing here can wait.' : 'This is a busy day played out. The count above leaves a margin for busier ones.';
-    }
-    h += '<div class="key">The upright line is your ' + R + ' A ceiling</div></div><p>' + text + '</p></div>';
-    return h;
+  function useCard(u) {
+    return '<div class="acard"><h2 class="h2s">In real use, on ' + u.season + '</h2><div class="use" id="use-pic" role="img" aria-label="' + esc(u.label) + '"></div>' +
+      '<p class="key">' + WK + ' is your ' + u.R + ' A ceiling</p><p>' + u.text + '</p></div>';
   }
   function backupCard(a) {
     var b = a.backup, kw = Math.round(b.va / 1000), h = '<div class="acard"><h2 class="h2s">One thing to settle: backup heat</h2>';
@@ -1647,16 +1852,18 @@ var Headroom = (function () {
   }
   function renderAnswer() {
     var home = homeOf(), add = addOf(), a = H.assess(home, add), m = H.day(home, add), v = a.verdict, h = '';
+    ANS = {a: a, m: m, c: a.swap ? null : countOf(a), u: useOf(a, m)};
     $('h-answer').textContent = v === 'lower' && a.kind === 'hpwh' ? 'It fits with a plug-in model.' : HEAD[v];
-    h += '<p class="lead">' + esc(leadText(a)) + '</p>';
+    $('ans-lead').textContent = leadText(a);
     if (a.ratingAssumed) h += '<p class="note">You were not sure of the panel size, so this uses 100 amps. Check the number on the main breaker and run it again.</p>';
     if (home.heat === 'hp' && !a.swap) h += '<p class="note">If your heat pump has electric backup heat, the real count is higher than shown.</p>';
-    h += (a.swap ? '<p class="note">A swap adds nothing new, so the count an electrician makes for your panel stays where it is.</p>' : countCard(a)) + eveningCard(a, m);
+    h += (a.swap ? '<p class="note">A swap adds nothing new, so the count an electrician makes for your panel stays where it is.</p>' : countCard(a, ANS.c)) + useCard(ANS.u);
     if (a.backup) h += backupCard(a);
     h += waysList(a) + asksList(a) + howBox(a);
     h += '<p class="fine left">A planning aid, not an electrical inspection. It counts only the big things you chose here. A hot tub, pool, well pump or second charger would raise the count. An electrician confirms what your home needs.</p>';
     h += '<button class="cta" type="button" data-go="day">Watch the day again</button><button class="back" type="button" data-go="add">Check something else</button>';
     $('answer-body').innerHTML = h;
+    drawAnswer();
   }
 
   /* ---------- wiring ---------- */
