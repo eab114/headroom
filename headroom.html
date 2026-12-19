@@ -161,6 +161,10 @@ p{margin:0}
 .dt .stage .view{display:block}.dt .stage.edit .view{display:none}.dt .stage .plan{display:none}.dt .stage.edit .plan{display:block}
 .dt .stage.list .view,.dt .stage.list .plan{display:none}
 .dt .stage .view canvas{display:block;width:100%;height:100%}
+/* drag surfaces: a finger drag must reach the page instead of scrolling it. The 3D stage handles its own pinch; the plan leaves pinch to the browser. */
+.dt .stage .view,.dt .stage .view canvas,.dt .stage .view svg{touch-action:none}
+.dt .stage .plan,.dt .stage .plan svg{touch-action:pinch-zoom}
+.dt .stage .view,.dt .stage .plan{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dt .stage .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--c-mut);background:rgba(255,255,255,.85);padding:2px 8px;pointer-events:none}
 .dt .stage .attr{position:absolute;right:8px;bottom:6px;font-size:10px;color:var(--c-mut);pointer-events:none}
 .dt .stage .start{display:none;position:absolute;inset:0;background:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#444;transform:none;left:auto;top:auto;width:auto;box-shadow:none;padding:0}
@@ -902,35 +906,49 @@ function bindPlan(){
   function pt(e){ var sv = svg(), m = sv && sv.getScreenCTM(); if (!m) return {x:0,y:0}; var q = sv.createSVGPoint(); q.x=e.clientX; q.y=e.clientY; var r = q.matrixTransform(m.inverse()); return {x:r.x, y:r.y}; }
   function modAt(x,y,fl){ var hits = fl.mods.filter(function(m){ return x>=m.x-0.25&&x<=m.x+m.w+0.25&&y>=m.y-0.25&&y<=m.y+m.h+0.25; }); return hits[hits.length-1] || null; }
   function grp(id){ return box.querySelector('.modg[data-id="'+id+'"]'); }
+  function has(t, c){ return !!(t && t.classList && t.classList.contains(c)); }
+  /* a finger is less exact than a mouse: a touch that lands near a corner or resize handle grabs it */
+  function nearHandle(e, reach){ var best = null, bd = reach; box.querySelectorAll('.hnd, .rsz').forEach(function(h){ var r = h.getBoundingClientRect(), d = Math.hypot(r.left+r.width/2-e.clientX, r.top+r.height/2-e.clientY); if (d < bd) { bd = d; best = h; } }); return best; }
+  /* take hold of a room: keep the pointer, show it lifted, draw it on top */
+  function lift(d, e){ d.held = true; box.setPointerCapture && box.setPointerCapture(e.pointerId); var g = grp(d.m.id); if (g) { g.setAttribute('class','modg drag'); svg().appendChild(g); } }
   box.addEventListener('pointerdown', function(e){
-    if (!B.edit) return;
+    if (!B.edit || e.isPrimary===false) return;   /* a second finger never starts a drag of its own: see drop() */
     var t = e.target, q = pt(e), p = effPlot(), fl = floorOf(p.plan, B.floor||0); PE.moved = false; PE.drag = null;
-    if (t.classList && (t.classList.contains('dim') || t.classList.contains('rm'))) return;
-    if (t.classList && t.classList.contains('hnd')) PE.drag = {kind:'corner', i:+t.getAttribute('data-i')};
-    else if (t.classList && t.classList.contains('rsz')) { var m = fl.mods.filter(function(m){ return m.id===t.getAttribute('data-id'); })[0]; PE.drag = {kind:'resize', m:m, w0:m.w, h0:m.h}; }
-    else { var m2 = modAt(q.x, q.y, fl); PE.drag = m2 ? {kind:'mod', m:m2, x0:m2.x, y0:m2.y} : {kind:'tap'}; }
-    PE.drag.sx=q.x; PE.drag.sy=q.y; PE.drag.snap = snapB();
-    if (PE.drag.kind==='mod') { var g = grp(PE.drag.m.id); if (g) { g.setAttribute('class','modg drag'); svg().appendChild(g); } }
-    box.setPointerCapture && box.setPointerCapture(e.pointerId); e.preventDefault();
+    if (has(t,'dim')) return;
+    if (e.pointerType==='touch' && !has(t,'hnd') && !has(t,'rsz')) t = nearHandle(e, (t.closest && t.closest('.modg')) ? 12 : 22) || t;   /* shorter reach on top of a room, so a small room in a corner can still be moved */
+    var lab = has(t,'rm');
+    if (has(t,'hnd')) { var ci = +t.getAttribute('data-i'), c0 = p.plan.outline[ci]; PE.drag = {kind:'corner', i:ci, p0:c0.slice(), ox:q.x-c0[0], oy:q.y-c0[1]}; }
+    else if (has(t,'rsz')) { var m = fl.mods.filter(function(m){ return m.id===t.getAttribute('data-id'); })[0]; if (!m) return; PE.drag = {kind:'resize', m:m, w0:m.w, h0:m.h}; }
+    else { var m2 = lab ? fl.mods.filter(function(m){ return m.id===t.getAttribute('data-id'); })[0] : modAt(q.x, q.y, fl); PE.drag = m2 ? {kind:'mod', m:m2, x0:m2.x, y0:m2.y, label:lab} : {kind:'tap'}; }
+    var d = PE.drag; d.sx=q.x; d.sy=q.y; d.cx=e.clientX; d.cy=e.clientY; d.id=e.pointerId; d.snap = snapB();
+    /* a press on the room's name waits to see if it is a tap (rename, handled by the click below) or a drag (lifted on the first move) */
+    if (d.kind==='mod' && d.label) return;
+    if (d.kind==='mod') lift(d, e); else box.setPointerCapture && box.setPointerCapture(e.pointerId);
+    e.preventDefault();
   });
   box.addEventListener('pointermove', function(e){
-    var d = PE.drag; if (!d) return; var q = pt(e), p = effPlot(), pl = p.plan, fl = floorOf(pl, B.floor||0);
-    if (Math.hypot(q.x-d.sx, q.y-d.sy) > 0.12) PE.moved = true;
+    var d = PE.drag; if (!d || e.pointerId!==d.id) return;
+    if (d.kind==='mod' && !d.held && e.pointerType!=='touch' && e.buttons===0) { PE.drag = null; return; }   /* the button came up somewhere this page never saw */
+    var q = pt(e), p = effPlot(), pl = p.plan, fl = floorOf(pl, B.floor||0);
+    /* a finger wobbles: on touch a move also has to cover a few pixels before it counts as a drag */
+    if (Math.hypot(q.x-d.sx, q.y-d.sy) > 0.12 && (e.pointerType!=='touch' || Math.hypot(e.clientX-d.cx, e.clientY-d.cy) > 6)) PE.moved = true;
     if (!PE.moved) return;
-    if (d.kind==='corner') { pl.outline[d.i] = [ +q.x.toFixed(1), +q.y.toFixed(1) ]; var path = el('b-outline'); if (path) path.setAttribute('d', pl.outline.map(function(v,i){ return (i?'L':'M')+v[0]+' '+v[1]; }).join('')+'Z'); var h = box.querySelector('.hnd[data-i="'+d.i+'"]'); if (h) { h.setAttribute('cx', q.x.toFixed(1)); h.setAttribute('cy', q.y.toFixed(1)); } }
+    if (d.kind==='mod' && !d.held) lift(d, e);
+    if (d.kind==='corner') { var cx = (q.x-d.ox).toFixed(1), cy = (q.y-d.oy).toFixed(1); pl.outline[d.i] = [ +cx, +cy ]; var path = el('b-outline'); if (path) path.setAttribute('d', pl.outline.map(function(v,i){ return (i?'L':'M')+v[0]+' '+v[1]; }).join('')+'Z'); var h = box.querySelector('.hnd[data-i="'+d.i+'"]'); if (h) { h.setAttribute('cx', cx); h.setAttribute('cy', cy); } }
     else if (d.kind==='mod') { d.m.x = d.x0 + (q.x-d.sx); d.m.y = d.y0 + (q.y-d.sy); snapMod(d.m, fl, p); var g = grp(d.m.id); if (g) g.setAttribute('transform', 'translate('+d.m.x+' '+d.m.y+')'); }
     else if (d.kind==='resize') { var m = d.m, xs=[p.w], ys=[p.h]; fl.mods.forEach(function(o){ if (o.id!==m.id) { xs.push(o.x, o.x+o.w); ys.push(o.y, o.y+o.h); } });
       m.w = Math.max(1.2, +(snapTo(m.x+Math.round((d.w0+(q.x-d.sx))/SNAP)*SNAP, xs, 0.3)-m.x).toFixed(2)); m.h = Math.max(1.2, +(snapTo(m.y+Math.round((d.h0+(q.y-d.sy))/SNAP)*SNAP, ys, 0.3)-m.y).toFixed(2));
       var g2 = grp(m.id); if (g2) { var r = g2.querySelector('rect.mod'); r.setAttribute('width', m.w); r.setAttribute('height', m.h); var hz = g2.querySelector('.rsz'); if (hz) { hz.setAttribute('x', m.w-0.5); hz.setAttribute('y', m.h-0.5); } var tx = g2.querySelector('.rm'); tx.setAttribute('x', m.w/2); tx.setAttribute('y', m.h/2+0.1); var sz = g2.querySelector('.sz'); sz.setAttribute('x', m.w/2); sz.setAttribute('y', m.h/2+0.75); sz.textContent = fmtLen(m.w).replace(' ft','')+' × '+fmtLen(m.h); } }
   });
   function up(e){
-    var d = PE.drag; if (!d) return; PE.drag = null;
+    var d = PE.drag; if (!d || e.pointerId!==d.id) return; PE.drag = null;
     if (PE.moved && d.snap && d.kind!=='tap') { UNDO.stack.push(d.snap); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; }
     var q = pt(e), p = effPlot(), pl = p.plan, f = Math.min(B.floor||0, pl.levels-1), fl = floorOf(pl, f);
     if (d.kind==='corner') { if (PE.moved) { pl.outline = normalizeOutline(pl.outline); if (T) T.framed=false; } renderBuild(); return; }
     if (d.kind==='resize') { renderBuild(); return; }
     if (d.kind==='mod') {
       if (PE.moved) { B.selRoom = d.m.id; renderBuild(); return; }
+      if (d.label) return;   /* a tap on the name: the click handler opens Rename */
       var m = d.m, best=null, bd=0.35;
       if (!isOutdoor(m.name)) for (var ei=0;ei<4;ei++){ var ed = modEdge(m,ei), dd = distToRing([q.x,q.y], [ed[0], ed[1]]); if (dd<bd){bd=dd;best=ei;} }
       if (best!==null && B.selRoom===m.id) { var ed2 = modEdge(m,best), L = Math.hypot(ed2[1][0]-ed2[0][0], ed2[1][1]-ed2[0][1]), t = ((q.x-ed2[0][0])*(ed2[1][0]-ed2[0][0])+(q.y-ed2[0][1])*(ed2[1][1]-ed2[0][1]))/(L*L);
@@ -939,7 +957,19 @@ function bindPlan(){
     }
     if (d.kind==='tap' && !PE.moved) { if (!exteriorTap(q.x, q.y, p)) { B.selRoom=null; renderBuild(); } }
   }
-  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  /* give up the gesture in hand: put everything where it was, and do nothing else */
+  function drop(){
+    var d = PE.drag; if (!d) return; PE.drag = null; PE.moved = false;
+    if (d.kind==='mod') { d.m.x = d.x0; d.m.y = d.y0; }
+    else if (d.kind==='resize') { d.m.w = d.w0; d.m.h = d.h0; }
+    else if (d.kind==='corner') effPlot().plan.outline[d.i] = d.p0;
+    renderBuild();
+  }
+  box.addEventListener('pointerup', up);
+  /* the browser took the gesture back (a system swipe, a palm) */
+  box.addEventListener('pointercancel', function(e){ if (PE.drag && e.pointerId===PE.drag.id) drop(); });
+  /* a second finger anywhere means a pinch: the browser zooms the page, and the first finger stops moving things */
+  document.addEventListener('pointerdown', function(e){ if (e.isPrimary===false && PE.drag) drop(); }, true);
   box.addEventListener('click', function(e){ var t = e.target; if (!B.edit || !t.classList || PE.moved) return;
     if (t.classList.contains('dim')) editLength(+t.getAttribute('data-i'));
     else if (t.classList.contains('rm')) { B.selRoom = t.getAttribute('data-id'); openRename(B.selRoom); }
@@ -1240,10 +1270,12 @@ function bind3D(box){
   function ndc(e){ var r = box.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); }
   function hitTok(e){ T.ray.setFromCamera(ndc(e), T.camera); var h = T.ray.intersectObjects(T.toks, false); return h.length ? h[0].object : null; }
   function onPlane(e, y){ T.ray.setFromCamera(ndc(e), T.camera); var pl = new THREE.Plane(new THREE.Vector3(0,1,0), -y), v = new THREE.Vector3(); return T.ray.ray.intersectPlane(pl, v) ? v : null; }
+  /* a finger is less exact than a mouse: a touch that just misses a token still picks the nearest one */
+  function nearTok(e){ var r = box.getBoundingClientRect(), best = null, bd = 24, v = new THREE.Vector3(); T.toks.forEach(function(m){ v.copy(m.position).project(T.camera); if (v.z < -1 || v.z > 1) return; var d = Math.hypot(r.left+(v.x+1)/2*r.width-e.clientX, r.top+(1-v.y)/2*r.height-e.clientY); if (d < bd) { bd = d; best = m; } }); return best; }
   box.addEventListener('pointerdown', function(e){
     ptrs[e.pointerId] = {x:e.clientX, y:e.clientY}; box.setPointerCapture && box.setPointerCapture(e.pointerId);
     if (Object.keys(ptrs).length>1) { T.drag=null; T.orb=null; var k=Object.keys(ptrs); T.pinch = {d: Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x, ptrs[k[0]].y-ptrs[k[1]].y), r:T.orbit.r}; return; }
-    var m = hitTok(e);
+    var m = hitTok(e) || (e.pointerType==='touch' ? nearTok(e) : null);
     if (m) { T.drag = {m:m, moved:false, sx:e.clientX, sy:e.clientY, y:m.position.y, snap:snapB()}; el('b-hint').textContent = 'Drop it where it lives.'; }
     else T.orb = {sx:e.clientX, sy:e.clientY, th:T.orbit.theta, ph:T.orbit.phi};
     e.preventDefault();
@@ -1251,19 +1283,20 @@ function bind3D(box){
   box.addEventListener('pointermove', function(e){
     if (ptrs[e.pointerId]) { ptrs[e.pointerId].x=e.clientX; ptrs[e.pointerId].y=e.clientY; }
     if (T.pinch) { var k=Object.keys(ptrs); if (k.length>1) { var d=Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x, ptrs[k[0]].y-ptrs[k[1]].y); T.orbit.r = Math.max(8, Math.min(600, T.pinch.r * T.pinch.d/Math.max(1,d))); dirty3D(); } return; }
-    if (T.drag) { if (Math.abs(e.clientX-T.drag.sx)+Math.abs(e.clientY-T.drag.sy) > 4) T.drag.moved = true; var v = onPlane(e, T.drag.y); if (v) { var p = effPlot(); T.drag.m.position.x = Math.max(-12, Math.min(p.w+12, v.x)); T.drag.m.position.z = Math.max(-12, Math.min(p.h+12, v.z)); dirty3D(); } }
+    if (T.drag) { if (Math.abs(e.clientX-T.drag.sx)+Math.abs(e.clientY-T.drag.sy) > (e.pointerType==='touch' ? 8 : 4)) T.drag.moved = true; var v = onPlane(e, T.drag.y); if (v) { var p = effPlot(); T.drag.m.position.x = Math.max(-12, Math.min(p.w+12, v.x)); T.drag.m.position.z = Math.max(-12, Math.min(p.h+12, v.z)); dirty3D(); } }
     else if (T.orb) { T.orbit.theta = T.orb.th - (e.clientX-T.orb.sx)*0.006; T.orbit.phi = Math.max(0.12, Math.min(1.4, T.orb.ph + (e.clientY-T.orb.sy)*0.005)); dirty3D(); }
   });
-  function up(e){
+  function up(e, cancelled){
     delete ptrs[e.pointerId];
     if (T.pinch) { if (!Object.keys(ptrs).length) T.pinch=null; return; }
     if (T.drag) { var m = T.drag.m, p = effPlot();
-      if (T.drag.moved) { UNDO.stack.push(T.drag.snap); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; B.pos[m.userData.uid] = [ +(m.position.x/p.w).toFixed(3), +(m.position.z/p.h).toFixed(3), m.userData.floor ]; }
+      if (cancelled) { /* the browser took the gesture back: the redraw below puts the token where it was */ }
+      else if (T.drag.moved) { UNDO.stack.push(T.drag.snap); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; B.pos[m.userData.uid] = [ +(m.position.x/p.w).toFixed(3), +(m.position.z/p.h).toFixed(3), m.userData.floor ]; }
       else B.sel = (B.sel===m.userData.uid) ? null : m.userData.uid;
       T.drag = null; el('b-hint').textContent = 'Drag to orbit. Drag a token to move it.'; renderBuild(); }
     T.orb = null;
   }
-  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('pointerup', function(e){ up(e, false); }); box.addEventListener('pointercancel', function(e){ up(e, true); });
   box.addEventListener('wheel', function(e){ T.orbit.r = Math.max(8, Math.min(600, T.orbit.r*(1+e.deltaY*0.0012))); dirty3D(); e.preventDefault(); }, {passive:false});
 }
 /* canvas geometry: one SVG holds the blue box, the three cards, the floor, and the two meters */
@@ -1353,7 +1386,7 @@ function bindCanvas(){
     else B.sel = (B.sel===drag.uid) ? null : drag.uid;
     drag = null; renderBuild();
   }
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', function(){ if (drag) { drag = null; renderBuild(); } });
   svg.addEventListener('click', function(e){ var c = e.target.closest ? e.target.closest('.card') : null; if (c) openCatalog(c.getAttribute('data-cat')); });
 }
 function openCatalog(cat, msg){
