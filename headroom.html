@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Headroom</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" defer></script>
+<style>
+:root{
+  --sky:#F3F5F8; --paper:#FFFFFF; --card:#FFFFFF;
+  --ink:#1F2937; --ink-2:#6B7280; --line:#E5E9EF;
+  --sun:#1B8A99; --sun-2:#E6F4F6; --ember:#D9534F; --mint:#2E9E6B; --mint-2:#E8F5EE; --lilac:#C7D2E0;
+  --teal:#1B8A99; --teal-2:#177A88; --red-2:#FDE7E4;
+  --font:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15}
+p{margin:0}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.app.wide{max-width:1380px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 20px;font-weight:600;font-size:15px;background:var(--ink);color:#fff;transition:transform .12s,background .12s}
+.btn:active{transform:scale(.97)}
+.btn.soft{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.soft:hover{background:var(--sky)}
+.btn.sun{background:var(--teal);color:#fff}
+.btn.sun:hover{background:var(--teal-2)}
+.btn.mint{background:var(--mint);color:#fff}
+.btn.sm{padding:8px 14px;font-size:14px}
+.btn.icon{width:44px;height:44px;padding:0;border-radius:50%}
+.btn.icon svg{width:22px;height:22px}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* home */
+/* splash */
+:root{--teal:#1B8A99;--teal-2:#177A88}
+.hero{position:relative;flex:1;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;background:#1D2A44}
+.hero .sky{position:absolute;inset:0;background:linear-gradient(180deg,#F6C56B 0%,#F0A05A 22%,#D97C55 40%,#7E5A6E 62%,#2A3557 82%,#10182C 100%)}
+.hero .sun{position:absolute;left:38%;top:9%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#FFF6DC 0%,#FFE29A 35%,rgba(255,226,154,.55) 55%,rgba(255,226,154,0) 72%)}
+.hero .skyline{position:absolute;left:0;right:0;bottom:0;height:60%;pointer-events:none}
+.hero .skyline svg{display:block;width:100%;height:100%}
+.hero .wordmark{position:relative;font-weight:300;font-size:64px;letter-spacing:.06em;line-height:1;padding:0 26px;margin-bottom:auto;margin-top:34vh;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hero .wordmark .pin{position:relative}
+.hero .wordmark .pin i{position:absolute;left:52%;top:-16px;width:14px;height:14px;border:3px solid #7FE0EA;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 12px #7FE0EA}
+.hero .hero-txt{position:relative;padding:20px 24px 34px;background:linear-gradient(180deg,rgba(16,24,44,0) 0%,rgba(16,24,44,.75) 30%,rgba(16,24,44,.92) 100%)}
+.hero h1{font-size:22px;font-weight:600;margin-bottom:8px}
+.hero p{font-size:14px;line-height:1.5;color:rgba(255,255,255,.8);max-width:40ch;margin-bottom:18px}
+.cta{display:block;width:100%;background:var(--teal);color:#fff;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:12px;margin-top:10px}
+.cta:hover{background:var(--teal-2)}
+.cta.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);display:none}
+.cta.ghost.on{display:block}
+.link{display:block;width:100%;background:none;font:inherit;font-size:14px;color:inherit;opacity:.8;padding:12px;text-decoration:underline}
+/* steps and home */
+.onb,.home2{flex:1;min-height:100vh;display:flex;flex-direction:column;background:#fff;position:relative}
+.city{height:44vh;min-height:260px;background:#F3F5F8;overflow:hidden;position:relative}
+.city.short{height:38vh;min-height:220px}
+.city svg{display:block;width:100%;height:100%}
+.onb-card{flex:1;background:#fff;border-radius:22px 22px 0 0;margin-top:-22px;position:relative;padding:22px 24px 30px;box-shadow:0 -8px 24px rgba(20,30,50,.08)}
+.onb-card h2{font-size:22px;text-align:center;margin-bottom:12px}
+.onb-card .step{text-align:center;font-size:15px;line-height:1.45;color:#222;margin:12px 0}
+.onb-card .step b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:4px}
+.onb-card .cta{margin-top:22px}
+.onb-card .link{color:var(--ink-2)}
+.sheet-list{flex:1;background:#fff;border-radius:22px 22px 0 0;margin-top:-22px;position:relative;padding:16px 0 90px;box-shadow:0 -8px 24px rgba(20,30,50,.08)}
+.sl-head{display:flex;align-items:center;gap:6px;padding:0 20px 10px}
+.sl-head h2{font-size:20px}
+.sl-head h2 span{color:var(--ink-2);font-weight:400}
+.sl-head .sp{flex:1}
+.sl-head .ico{width:36px;height:36px;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink)}
+.sl-head .ico:hover{background:#F0F2F5}
+.sl-cols{display:grid;grid-template-columns:1fr 90px 84px;gap:8px;padding:8px 20px;font-size:12px;color:var(--ink-2);border-top:1px solid #EDEFF3;border-bottom:1px solid #EDEFF3}
+.row2{display:grid;grid-template-columns:1fr 90px 84px;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid #EDEFF3;background:#fff;text-align:left;width:100%}
+.row2:hover{background:#F7F9FB}
+.row2.locked{opacity:.5}
+.row2 .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.row2 .nm .n{width:34px;height:34px;border-radius:10px;background:var(--sun-2);display:flex;align-items:center;justify-content:center;flex:0 0 34px}
+.row2 .nm .n svg{width:20px;height:20px}
+.row2 .nm b{display:block;font-size:15px;font-weight:600}
+.row2 .nm small{display:block;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row2 .ce{font-size:13px;color:var(--ink-2)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#E8F5E9;color:#2E7D32}
+.chip.mid{background:#FFF4D6;color:#8A6100}.chip.low{background:#FDE7E4;color:#B03A2E}.chip.none{background:#EEF0F4;color:var(--ink-2)}
+.row2.build .nm .n{background:#D6F1F4}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #EDEFF3;padding:8px 0 max(10px,env(safe-area-inset-bottom));z-index:3}
+.tabbar button{background:none;font:inherit;font-size:11px;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}
+.tabbar button .ic{width:22px;height:22px}
+.tabbar button.on{color:var(--teal)}
+/* build: desktop-app skin */
+.app.wide{max-width:none}
+#s-build.on{display:block}
+.dt{--c-bg:#F7F9FB;--c-line:#E5E9EF;--c-txt:#1F2937;--c-mut:#6B7280;--c-sel:#1B8A99;--c-selbg:#E6F4F6;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:13px;color:var(--c-txt);background:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.dt *{border-radius:0}
+.dt .ic{width:16px;height:16px;flex:0 0 16px}
+.dt-title{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--c-bg);border-bottom:1px solid var(--c-line);font-size:13px}
+.dt-title .dt-x{margin-left:auto;background:none;font:inherit;color:var(--c-mut);padding:2px 8px;border:1px solid var(--c-line);cursor:pointer}
+.dt-menu{display:flex;gap:2px;padding:0 4px;background:var(--c-bg);border-bottom:1px solid var(--c-line);position:relative;z-index:5}
+.dt-menu .m{position:relative}
+.dt-menu .m>button{background:none;font:inherit;padding:4px 8px;cursor:default;color:var(--c-txt)}
+.dt-menu .m>button:hover,.dt-menu .m.open>button{background:var(--c-selbg)}
+.dt-menu .dd{display:none;position:absolute;left:0;top:100%;min-width:220px;background:#fff;border:1px solid #BBB;box-shadow:2px 2px 6px rgba(0,0,0,.15);padding:2px 0}
+.dt-menu .m.open .dd{display:block}
+.dt-menu .dd button{display:block;width:100%;text-align:left;background:none;font:inherit;padding:5px 24px;color:var(--c-txt)}
+.dt-menu .dd button:hover{background:var(--c-sel);color:#fff}
+.dt-menu .dd button:disabled{color:#AAA}
+.dt-menu .dd hr{border:0;border-top:1px solid var(--c-line);margin:3px 0}
+.dt-menu .dd .h{padding:4px 12px;font-size:11px;color:var(--c-mut);font-weight:600}
+.dt-body{flex:1;display:flex;min-height:0}
+.dt-side{width:220px;flex:0 0 220px;background:#fff;border-right:1px solid var(--c-line);overflow:auto;padding:4px 0 10px}
+.dt-side .sec{font-weight:700;font-size:12px;padding:8px 8px 3px}
+.dt-side .it{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 14px;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-side .it:hover{background:#E6F4F6}
+.dt-side .it.on{background:var(--c-selbg);outline:1px solid var(--c-sel)}
+.dt-side .it.sub{padding-left:38px;color:var(--c-mut)}
+.dt-side .it .cnt{margin-left:auto;border-radius:999px;background:var(--c-sel);color:#fff;font-size:11px;padding:0 6px;display:none;line-height:16px}
+.dt-side .it .lot{margin-left:auto;color:var(--c-mut);font-size:12px}
+.dt-side .it .lot input{width:40px;font:inherit;border:1px solid var(--c-line);padding:1px 3px;margin:0 2px}
+.dt-side .addrrow{display:flex;gap:4px;padding:2px 8px 4px 14px}
+.dt-side .addrrow input{flex:1;min-width:0;font:inherit;border:1px solid var(--c-line);padding:3px 6px;background:#fff}
+.dt-btn{font:inherit;background:var(--c-bg);border:1px solid #ADADAD;padding:2px 8px;cursor:default}
+.dt-btn:hover{background:#E6F4F6;border-color:var(--c-sel)}
+.dt-btn:disabled{color:#AAA}
+.dt-side .drop{margin:2px 8px 4px 14px;border:1px dashed #BBB;padding:4px;text-align:center;font-size:11px;color:var(--c-mut)}
+.dt-side .drop.over{background:#E6F4F6;border-color:var(--c-sel)}
+.dt-side .palette{display:block}
+.dt-side .palette .grp h4{font-size:11px;color:var(--c-mut);font-weight:600;padding:3px 8px 1px 14px;margin:0}
+.dt-side .palette .pbtns{display:block}
+.dt-side .palette button{display:flex;justify-content:space-between;width:100%;background:none;font:inherit;text-align:left;padding:3px 8px 3px 30px;color:var(--c-txt);box-shadow:none;cursor:default}
+.dt-side .palette button:hover{background:#E6F4F6}
+.dt-side .palette button.out{color:#2E7D32}
+.dt-side .palette button small{color:var(--c-mut);font-size:11px}
+.dt-side .palette .tip{display:none}
+.dt-side .specrow{display:grid;gap:4px;padding:2px 8px 4px 14px}
+.dt-side .specrow label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--c-mut)}
+.dt-side .specrow select{font:inherit;font-size:12px;border:1px solid var(--c-line);background:#fff;padding:2px 4px;max-width:140px;color:var(--c-txt)}
+.dt-side .ind{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:3px 8px 3px 14px;border:0;background:none}
+.dt-side .ind span{font-size:12px;color:var(--c-mut)}
+.dt-side .ind b{font-size:13px;font-weight:600}
+.dt-side .ind b i{font-style:normal;font-weight:400;color:var(--c-mut);font-size:11px;margin-left:3px}
+.dt-side .ind small{display:none}
+.dt-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.dt-head{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--c-line);background:#fff}
+.dt-head #dt-crumb{font-weight:600}
+.dt-head .sp,.dt-ctl .sp{flex:1}
+.dt-head input{font:inherit;border:0;border-bottom:1px solid var(--c-line);padding:2px 4px;width:200px;background:#fff}
+.dt-ico{font:inherit;font-size:15px;background:none;padding:2px 6px;cursor:default;color:var(--c-txt);line-height:1}
+.dt-ico:hover{background:#E6F4F6}
+.dt-ico.on{background:var(--c-selbg)}
+.dt .tools{display:none;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--c-line);background:var(--c-bg);font-size:12px;color:var(--c-mut);min-height:0}
+.dt .tools.on{display:flex}
+.dt .tools b{color:var(--c-txt)}
+.dt .tools .btn{font:inherit;font-size:12px;padding:2px 8px;background:var(--c-bg);border:1px solid #ADADAD;color:var(--c-txt);margin:0}
+.dt .tools select{font:inherit;font-size:12px;border:1px solid var(--c-line);padding:2px 4px;background:#fff;color:var(--c-txt)}
+.dt .stage{flex:1;position:relative;background:#fff;display:flex;flex-direction:column;min-height:0;box-shadow:none;overflow:hidden}
+.dt .stage .view,.dt .stage .plan{flex:1;min-height:0;height:auto;background:#fff}
+.dt .stage .view{display:block}.dt .stage.edit .view{display:none}.dt .stage .plan{display:none}.dt .stage.edit .plan{display:block}
+.dt .stage.list .view,.dt .stage.list .plan{display:none}
+.dt .stage .view canvas{display:block;width:100%;height:100%}
+.dt .stage .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--c-mut);background:rgba(255,255,255,.85);padding:2px 8px;pointer-events:none}
+.dt .stage .attr{position:absolute;right:8px;bottom:6px;font-size:10px;color:var(--c-mut);pointer-events:none}
+.dt .stage .start{display:none;position:absolute;inset:0;background:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#444;transform:none;left:auto;top:auto;width:auto;box-shadow:none;padding:0}
+.dt .stage.empty .start{display:flex}
+.dt .stage .start .dropbox{width:112px;height:112px;border:4px dashed #555;display:flex;align-items:center;justify-content:center;color:#555;margin-bottom:14px}
+.dt .stage .start p{font-size:14px;line-height:1.5;color:#222}
+.dt .stage.empty .hint{display:none}
+.dt-list{display:none;flex:1;overflow:auto;background:#fff}
+.dt .stage.list ~ .dt-list{display:block}
+.dt-list table{width:100%;border-collapse:collapse;font-size:13px}
+.dt-list th{text-align:left;font-weight:400;padding:4px 10px;border-right:1px solid var(--c-line);border-bottom:1px solid var(--c-line);background:#fff;position:sticky;top:0}
+.dt-list td{padding:4px 10px;white-space:nowrap}
+.dt-list tr:hover td{background:#E6F4F6}
+.dt-list tr.on td{background:var(--c-selbg)}
+.dt-list td.mut{color:var(--c-mut)}
+.dt-list .none{padding:40px;text-align:center;color:var(--c-mut)}
+.dt-foot{border-top:1px solid var(--c-line);background:var(--c-bg);padding:4px 10px 6px}
+.dt-seek{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--c-mut)}
+.dt-seek .bar{flex:1;height:6px;background:#D9D9D9;border:1px solid #C4C4C4;position:relative}
+.dt-seek .bar i{position:absolute;left:0;top:0;bottom:0;background:#1B8A99;width:0}
+.dt-seek .bar i.hot{background:#D32F2F}
+.dt-ctl{display:flex;align-items:center;gap:4px;margin-top:4px}
+.dt-play{width:34px;height:30px;background:#fff;border:1px solid #ADADAD;display:flex;align-items:center;justify-content:center;cursor:default}
+.dt-play:hover{background:#E6F4F6;border-color:var(--c-sel)}
+.dt-play .ic{width:18px;height:18px}
+.vsep{width:1px;height:20px;background:var(--c-line);margin:0 4px}
+.dt-ctl .msg{font-size:12px;color:var(--c-mut);padding:0 8px;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-ctl .msg.err{color:#C62828}
+.dt-ctl .meter{font-size:12px;white-space:nowrap}
+.dt .vol{width:90px;height:8px;background:#D9D9D9;border:1px solid #C4C4C4;margin-left:8px;position:relative}
+.dt .vol i{position:absolute;left:0;top:0;bottom:0;background:#4CAF50;width:0}
+.dt .vol i.hot{background:#D32F2F}
+.dt .plan .modg{cursor:grab}.dt .plan .rsz{cursor:nwse-resize}.dt .plan .hnd{cursor:move}.dt .plan text{font-family:inherit;pointer-events:none}.dt .plan text.act{pointer-events:auto;cursor:pointer}
+.dt .plan svg{display:block;width:100%;height:100%}
+@media (max-width:759px){.dt-side{position:absolute;left:0;top:0;bottom:0;z-index:4;transform:translateX(-100%);transition:transform .2s;box-shadow:2px 0 8px rgba(0,0,0,.15)}.dt-body{position:relative}.dt-body.side .dt-side{transform:none}.dt-head input{width:110px}.dt-ctl .msg{max-width:30vw}}
+.cat{display:grid;gap:8px;margin-top:10px}
+.cat button{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.cat button:hover{background:var(--sky)}
+.cat button svg{width:22px;height:22px}
+.cat b{font-size:15px;display:block}
+.cat .d{font-size:13px;color:var(--ink-2)}
+.cat .c{font-size:12px;color:var(--ink-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right}
+.cat .c i{display:block;height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px);margin-bottom:2px;font-style:normal}
+.scanrow{display:flex;gap:8px;margin-top:10px}
+.scanrow input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0}
+.added{background:var(--sun-2);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:10px;color:var(--teal)}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.pick button{border-radius:999px;padding:8px 16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600}
+.pick button.on{background:var(--teal);color:#fff;box-shadow:none}
+.gasline{margin:4px 16px 0;font-size:13px;color:var(--ink-2);display:none}
+.gasline.on{display:block}
+
+/* play */
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px;gap:10px}
+.top .lvl{font-weight:600;font-size:15px;color:var(--ink-2)}
+.top .clock{font-size:26px;font-weight:700;letter-spacing:-.01em;min-width:5.2ch}
+.scene{position:relative;margin:0 12px;border-radius:16px;overflow:hidden;background:#BFE3F5;border:1px solid var(--line)}
+.scene svg{display:block;width:100%;height:auto}
+.meter{margin:12px 16px 4px}
+.meter .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-2)}
+.meter .lbl b{font-size:22px;color:var(--ink);font-weight:700}
+.meter .tube{position:relative;height:22px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;margin-top:6px}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;background:var(--sun);border-radius:999px;transition:width .3s,background .3s}
+.meter .fill.hot{background:var(--ember)}
+.meter .tick{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.25}
+.meter .src{font-size:13px;color:var(--ink-2);margin-top:4px;min-height:1.4em}
+.banner{margin:8px 16px 0;padding:10px 14px;border-radius:14px;background:var(--sun-2);font-size:15px;display:none;align-items:center;justify-content:space-between;gap:10px}
+.banner.on{display:flex}
+.banner.alert{background:var(--red-2)}
+.controls{display:flex;gap:8px;align-items:center;padding:10px 16px}
+.controls .spacer{flex:1}
+.speed{display:inline-flex;background:#fff;border-radius:999px;padding:3px}
+.speed button{padding:7px 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.speed button.on{background:var(--ink);color:#fff}
+.loads{padding:4px 12px 30px;display:grid;gap:8px}
+.load{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
+.load .glyph{grid-column:1;grid-row:1/3;width:44px;height:44px;border-radius:12px;background:var(--sky);display:flex;align-items:center;justify-content:center}
+.load .glyph svg{width:26px;height:26px}
+.load .glyph{cursor:pointer}
+.load.on .glyph{background:var(--sun-2)}
+.load.asking{box-shadow:0 0 0 2px var(--sun)}
+.load.asking .glyph{background:var(--sun);color:#fff}
+.load.queued .glyph{background:var(--mint-2)}
+.load .name{grid-column:2;grid-row:1;font-weight:600;font-size:16px}
+.load .meta{grid-column:2;grid-row:2;font-size:13px;color:var(--ink-2)}
+.load .w{grid-column:3;grid-row:1/3;font-weight:700;font-size:16px;text-align:right;align-self:center}
+.load .acts{grid-column:1/4;grid-row:3;display:flex;gap:8px;margin-top:8px}
+.load .acts button{flex:1;border-radius:10px;padding:10px 8px;font-weight:600;font-size:14px;background:var(--sky);color:var(--ink)}
+.load .acts button.go{background:var(--teal);color:#fff}
+.load .acts button.later{background:var(--sun-2);color:var(--teal)}
+.load .acts button.note{flex:0 0 44px}
+.load .noteText{grid-column:1/4;grid-row:4;font-size:14px;color:var(--ink-2);background:var(--sky);border-radius:10px;padding:10px 12px;margin-top:8px;display:none}
+.load.showNote .noteText{display:block}
+.kind{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sky);margin-left:6px;vertical-align:1px}
+.kind.firm{background:var(--red-2)}.kind.flex{background:var(--sun-2)}.kind.shift{background:var(--mint-2)}
+.powers{display:grid;gap:8px;padding:0 12px 6px}
+.power{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.power .t{font-weight:600;font-size:14px}
+.power .s{font-size:12px;color:var(--ink-2)}
+.power .modes{display:flex;gap:4px;margin-left:auto}
+.power .modes button{width:38px;height:38px;border-radius:10px;background:var(--sky);display:flex;align-items:center;justify-content:center}
+.power .modes button.on{background:var(--teal);color:#fff}
+.power .modes button svg{width:18px;height:18px}
+.gauge{width:56px;height:10px;border-radius:999px;background:var(--sky);overflow:hidden;position:relative}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--mint)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.modal.on{display:flex}
+.sheet{background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(17,24,39,.15);padding:22px 22px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto}
+@media (min-width:600px){.modal{align-items:center;padding:20px}.sheet{border-radius:26px}}
+.sheet h2{font-size:22px;margin-bottom:4px}
+.sheet .sub{color:var(--ink-2);font-size:15px;margin-bottom:14px}
+.sheet p.body{font-size:15px;margin-bottom:12px}
+.sheet .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sheet .row .btn{flex:1}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat div{background:#fff;border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:24px;font-weight:700}
+.stat span{font-size:13px;color:var(--ink-2)}
+.bigstars{font-size:40px;letter-spacing:6px;color:var(--sun);text-align:center;margin:6px 0 10px}
+.bigstars .e{color:var(--line)}
+.lesson{background:var(--sun-2);border-radius:14px;padding:14px 16px;font-size:15px;border:1px solid #D2E9EC}
+.notes{display:grid;gap:8px;margin-top:8px}
+.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.note b{display:block;font-size:16px}
+.note .g{color:var(--ink-2);font-size:14px}
+.note .d{font-size:14px;margin-top:4px}
+.trip{background:var(--red-2);border-radius:14px;padding:14px 16px;font-size:15px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:no-preference){.load.asking .glyph{animation:pulse 1.2s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-lamp" viewBox="0 0 24 24"><path d="M9 3h6l3 8H6z"/><path d="M12 11v7M8 21h8"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-heater" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 9v6M12 9v6M16 9v6"/></symbol>
+<symbol id="i-dryer" viewBox="0 0 24 24"><path d="M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 0 8H8"/><path d="M8 12l2 8"/></symbol>
+<symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10C12 5 8 3 6 5c1 2 4 3 6 5M12 14c0 5 4 7 6 5-1-2-4-3-6-5M10 12c-5 0-7 4-5 6 2-1 3-4 5-6M14 12c5 0 7-4 5-6-2 1-3 4-5 6"/></symbol>
+<symbol id="i-fridge" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/></symbol>
+<symbol id="i-kettle" viewBox="0 0 24 24"><path d="M6 9h11l-1 11H7z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+<symbol id="i-microwave" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><rect x="6" y="9" width="8" height="6"/><path d="M17 10v1M17 13v1"/></symbol>
+<symbol id="i-toaster" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="10" rx="2"/><path d="M8 9V5h3v4M13 9V5h3v4M4 14h16"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2M8 5v2M11 4v3"/></symbol>
+<symbol id="i-dishwasher" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16"/><circle cx="12" cy="14" r="3"/></symbol>
+<symbol id="i-blender" viewBox="0 0 24 24"><path d="M8 4h8l-1 11H9z"/><rect x="7" y="15" width="10" height="5" rx="1"/></symbol>
+<symbol id="i-ac" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="9" rx="2"/><path d="M7 11h10M8 17l-1 3M12 17v3M16 17l1 3"/></symbol>
+<symbol id="i-washer" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M8 6h2"/></symbol>
+<symbol id="i-ev" viewBox="0 0 24 24"><path d="M4 13l2-5h12l2 5v5H4z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/><path d="M12 9l-1.5 3h3L12 15"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="4"/><path d="M12 8c-1.5 2-2 3-2 4a2 2 0 0 0 4 0c0-1-.5-2-2-4z"/></symbol>
+<symbol id="i-oven" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><rect x="6" y="12" width="12" height="5"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></symbol>
+<symbol id="i-pool" viewBox="0 0 24 24"><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M8 13V5M14 13V5"/></symbol>
+<symbol id="i-homes" viewBox="0 0 24 24"><path d="M3 11l5-5 5 5v8H3z"/><path d="M13 9l4-4 4 4v10h-8"/></symbol>
+<symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 20V9l5 3V9l5 3V9l5 3v8z"/><path d="M6 6V3M7 20v-4M12 20v-4M17 20v-4"/></symbol>
+<symbol id="i-office" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M11 9l-2 3h3l-2 3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></symbol>
+<symbol id="i-hold" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-strip" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h6"/></symbol>
+<symbol id="i-pole" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7v3M17 7v3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 20l4-14h8l4 14M6 14h12M8 8l-2 6M16 8l2 6"/></symbol>
+</defs>
+</svg>
+
+<div class="app">
+
+<!-- SPLASH -->
+<div class="screen on" id="s-splash">
+  <div class="hero">
+    <div class="sky"><div class="sun"></div></div>
+    <div class="skyline" id="skyline"></div>
+    <div class="wordmark">head<span class="pin">r<i></i></span>oom</div>
+    <div class="hero-txt">
+      <h1>Intelligence behind every load</h1>
+      <p>Headroom lets you model a building, scan in what lives there, and see how much room the panel and the grid really have.</p>
+      <button class="cta" onclick="show('s-steps')">Get started</button>
+      <button class="cta ghost" id="splash-cont" onclick="openBuild()">Continue my building</button>
+      <button class="link" onclick="renderHome();show('s-home')">Play the levels instead</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="screen" id="s-steps">
+  <div class="onb">
+    <div class="city" id="city-steps"></div>
+    <div class="onb-card">
+      <h2>Build your building</h2>
+      <div class="step"><b>Step 1</b>Look up an address for the real outline, or lay out a blank lot</div>
+      <div class="step"><b>Step 2</b>Drop in rooms, then scan in appliances, the EV, and fixtures by bar code</div>
+      <div class="step"><b>Step 3</b>Watch the meters, then run the day and see who gets served</div>
+      <button class="cta" onclick="openBuild()">Open the builder</button>
+      <button class="link" onclick="show('s-splash')">Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME (levels) -->
+<div class="screen" id="s-home">
+  <div class="home2">
+    <div class="city short" id="city-home"></div>
+    <div class="sheet-list">
+      <div class="sl-head"><h2>Levels <span id="lv-count"></span></h2><span class="sp"></span><button class="ico" onclick="openNotes()" aria-label="Field notes"><svg class="ic"><use href="#i-book"/></svg></button><button class="ico" onclick="resetProgress()" aria-label="Reset progress">↺</button></div>
+      <div class="sl-cols"><span>Level</span><span>Ceiling</span><span>Result</span></div>
+      <div id="tiles"></div>
+    </div>
+    <nav class="tabbar">
+      <button onclick="openBuild()"><svg class="ic"><use href="#i-homes"/></svg>Build</button>
+      <button class="on"><svg class="ic"><use href="#i-grid"/></svg>Levels</button>
+      <button onclick="openNotes()"><svg class="ic"><use href="#i-book"/></svg>Notes</button>
+      <button onclick="show('s-splash')"><svg class="ic"><use href="#i-sun"/></svg>Start</button>
+    </nav>
+  </div>
+</div>
+
+<!-- BUILD (desktop-app skin) -->
+<div class="screen" id="s-build">
+  <div class="dt">
+    <div class="dt-title"><svg class="ic"><use href="#i-homes"/></svg><span>Headroom Builder</span><button class="dt-x" onclick="renderHome();show('s-home')" title="Back to levels">Levels</button></div>
+    <div class="dt-menu" id="dt-menu"></div>
+    <div class="dt-body" id="b-urban">
+      <div class="dt-side" id="dt-side">
+        <div class="sec">Building</div>
+        <div class="it" onclick="el('b-addr').focus()"><svg class="ic"><use href="#i-homes"/></svg>Address</div>
+        <div class="addrrow"><input id="b-addr" placeholder="Street address, city" autocomplete="off" oninput="B.addr=this.value;saveBuild()" onkeydown="if(event.key==='Enter')lookupAddress()"><button class="dt-btn" onclick="lookupAddress()" id="b-look">Look up</button></div>
+        <div class="it" onclick="blankLot()"><svg class="ic"><use href="#i-grid"/></svg>Blank lot <span class="lot"><input id="lot-w" type="number" value="40" min="10" max="300" onclick="event.stopPropagation()">×<input id="lot-d" type="number" value="30" min="10" max="300" onclick="event.stopPropagation()"> ft</span></div>
+        <div class="it" onclick="el('b-file').click()"><svg class="ic"><use href="#i-book"/></svg>Import specs…</div>
+        <div class="it sub" onclick="downloadTemplate()">Download template</div>
+        <input type="file" id="b-file" accept=".xlsx,.xls,.csv,.txt,.docx" style="display:none" onchange="if(this.files[0])importFile(this.files[0]);this.value=''">
+        <div class="drop" id="b-drop">or drop a file anywhere</div>
+        <div class="sec">Appliances</div>
+        <div class="it" onclick="openCatalog('app')"><svg class="ic"><use href="#i-kettle"/></svg>Appliance spec<span class="cnt" id="bc-app"></span></div>
+        <div class="it" onclick="openCatalog('ev')"><svg class="ic"><use href="#i-ev"/></svg>EV spec<span class="cnt" id="bc-ev"></span></div>
+        <div class="it" onclick="openCatalog('fix')"><svg class="ic"><use href="#i-water"/></svg>Building fixtures<span class="cnt" id="bc-fix"></span></div>
+        <div class="sec">View</div>
+        <div id="b-floors"></div>
+        <div class="sec">Rooms</div>
+        <div class="palette" id="b-palette"></div>
+        <div class="sec">Spec</div>
+        <div class="specrow">
+          <label>Floors <select id="b-lv" onchange="setLevels(+this.value)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+          <label>Service <select id="b-svc" onchange="B.cap=+this.value;renderBuild()"><option value="8000">Small, 8 kW</option><option value="12000">Standard, 12 kW</option><option value="24000">Large, 24 kW</option></select></label>
+          <label>Roof <select id="b-pv" onchange="B.pv=+this.value;renderBuild()"><option value="0">Nothing</option><option value="1">3 kW solar</option><option value="2">5 kW solar + battery</option></select></label>
+        </div>
+        <div class="sec">Meters</div>
+        <div id="b-ind"></div>
+      </div>
+      <div class="dt-main">
+        <div class="dt-head"><span id="dt-crumb">Building</span><span class="sp"></span><button class="dt-ico" onclick="setView(B.view==='list'?'stage':'list')" title="Switch between stage and list" id="dt-viewbtn">☰</button><input id="dt-search" placeholder="Search" oninput="B.q=this.value;renderList()"></div>
+        <div class="tools" id="b-tools"></div>
+        <div class="stage" id="dt-stage">
+          <div class="view" id="b-3d"></div>
+          <div class="plan" id="b-plan"></div>
+          <div class="hint" id="b-hint"></div>
+          <div class="attr" id="b-attr"></div>
+          <div class="start" id="b-start"><div class="dropbox"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6"/><path d="M4 20h16"/></svg></div><p>Building is currently empty.<br>Drop a spec file here or select a source from the left.</p></div>
+        </div>
+        <div class="dt-list" id="dt-list"></div>
+      </div>
+    </div>
+    <div class="dt-foot">
+      <div class="dt-seek"><span id="ft-l">0 kW</span><div class="bar"><i id="ft-fill"></i></div><span id="ft-r">0 kW</span></div>
+      <div class="dt-ctl">
+        <button class="dt-play" onclick="runBuild()" title="Run the day"><svg class="ic"><use href="#i-play"/></svg></button>
+        <button class="dt-ico" onclick="undo()" title="Undo (Ctrl+Z)">↶</button><button class="dt-ico" onclick="redo()" title="Redo">↷</button>
+        <span class="vsep"></span>
+        <button class="dt-ico" id="ft-edit" onclick="B.edit=!B.edit;B.sel=null;B.selRoom=null;renderBuild()" title="Fix the plan">✎</button>
+        <button class="dt-ico" onclick="openNotes()" title="Field notes"><svg class="ic"><use href="#i-book"/></svg></button>
+        <span class="msg" id="b-info"></span>
+        <span class="sp"></span>
+        <span class="meter" id="ft-e"></span><span class="vsep"></span><span class="meter" id="ft-g"></span>
+        <div class="vol"><i id="ft-vol"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAY -->
+<div class="screen" id="s-play">
+  <div class="top">
+    <button class="btn icon soft" onclick="quitLevel()" aria-label="Back to levels"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div style="text-align:center"><div class="lvl" id="p-lvl"></div><div class="clock" id="p-clock">6:00</div></div>
+    <button class="btn icon soft" onclick="openNotes()" aria-label="Field notes"><svg class="ic"><use href="#i-book"/></svg></button>
+  </div>
+  <div class="scene" id="scene"></div>
+  <div class="meter">
+    <div class="lbl"><span><b id="m-dem">0</b> <span id="m-of"></span></span><span id="m-pct">0%</span></div>
+    <div class="tube"><div class="fill" id="m-fill" style="width:0%"></div><div class="tick" style="left:90%"></div></div>
+    <div class="src" id="m-src"></div>
+  </div>
+  <div class="gasline" id="m-gas"></div>
+  <div class="banner" id="banner"><span id="banner-t"></span><button class="btn sm sun" id="banner-b" onclick="togglePlay()">Resume</button></div>
+  <div class="controls">
+    <button class="btn icon" id="playbtn" onclick="togglePlay()" aria-label="Play or pause"><svg class="ic"><use href="#i-play"/></svg></button>
+    <div class="speed"><button class="on" onclick="setSpeed(1)">1×</button><button onclick="setSpeed(2)">2×</button><button onclick="setSpeed(4)">4×</button></div>
+    <div class="spacer"></div>
+    <span style="font-size:14px;color:var(--ink-2)" id="p-score"></span>
+  </div>
+  <div class="powers" id="powers"></div>
+  <div class="loads" id="loads"></div>
+</div>
+
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ---------- data ---------- */
+var KINDS = {
+  firm:{label:'firm', off:10, tip:'Needs power now. Declining costs a lot of goodwill.'},
+  flex:{label:'flexible', off:5, tip:'Can be trimmed or paused with a small cost.'},
+  shift:{label:'shiftable', off:3, tip:'Happy to run later, as long as it runs.'}
+};
+var h = function(hh,mm){ return hh*60 + (mm||0); };
+
+var LEVELS = [
+{ id:1, name:'The power strip', scene:'strip', unit:'W', cap:1500, start:h(6), end:h(23), icon:'i-strip',
+  blurb:'One outlet, 1,500 watts. Everything you plug in shares it.',
+  intro:'A power strip has a ceiling: 1,500 W. Every device on it draws from the same budget. Requests will come in through the day. Tap On to serve, Later to defer, Off to decline. Push past the ceiling and the strip trips.',
+  whatsNew:['Watts are a rate: how fast energy flows, like gallons per minute.','Resistive things (heaters, dryers) pull full power the instant they turn on.'],
+  lesson:'Two small loads fit. One big load fits. Two big loads at once don\'t, no matter how briefly. Timing was the whole game.',
+  loads:[
+    {id:'lamp',name:'Desk lamp',icon:'i-lamp',w:60,kind:'firm',req:[{at:h(18),dur:300}],note:'An LED lamp sips. Lighting is rarely the problem; it just gets blamed first.'},
+    {id:'laptop',name:'Laptop',icon:'i-laptop',w:65,kind:'firm',req:[{at:h(9),dur:480}],note:'Negotiates a contract before charging. Offer it too little and it will refuse rather than trickle.'},
+    {id:'heater',name:'Space heater',icon:'i-heater',w:1200,kind:'flex',req:[{at:h(7),dur:90,win:60},{at:h(20),dur:120,win:60}],note:'A resistive coil: 1,200 W the moment it clicks on. It is the single biggest thing on most desks.'},
+    {id:'dryer',name:'Hair dryer',icon:'i-dryer',w:1400,kind:'firm',req:[{at:h(7,30),dur:5}],note:'Also resistive, also huge. Five minutes is still five minutes of 1,400 W.'},
+    {id:'fan',name:'Fan',icon:'i-fan',w:40,kind:'flex',req:[{at:h(14),dur:240,win:120}],note:'A small motor. Cheap to run, easy to pause.'},
+    {id:'phone',name:'Phone',icon:'i-phone',w:20,kind:'shift',req:[{at:h(21),dur:120,win:180}],note:'Twenty watts, and it does not care when. The ideal shiftable load.'}
+  ]},
+{ id:2, name:'The kitchen circuit', scene:'kitchen', unit:'W', cap:1800, start:h(6), end:h(22), icon:'i-panel',
+  blurb:'A 15-amp breaker: 1,800 watts, and it protects itself by tripping.',
+  intro:'Kitchens sit on a 15 A breaker. Fifteen amps at 120 volts is 1,800 W. The breaker is not being difficult: it trips to keep the wire in the wall from overheating. The fridge runs all day in the background. Everything else stacks on top.',
+  whatsNew:['A breaker is protective curtailment. A trip is a hard stop, not a slowdown.','Background loads never ask. They just take.'],
+  lesson:'You learned to sequence. Kettle, then toaster, then microwave takes ninety seconds longer and never trips. Most "why does this keep tripping" calls are three appliances at once.',
+  always:[{id:'fridge',name:'Fridge',icon:'i-fridge',w:120,note:'Runs all day. Its compressor kicks in now and then, and that surge is what causes mystery trips.',cycle:{every:40,dur:3,w:150}}],
+  loads:[
+    {id:'coffee',name:'Coffee maker',icon:'i-coffee',w:900,kind:'shift',req:[{at:h(6,45),dur:10,win:60}],note:'A heating plate and a pump. Nine hundred watts while brewing, then a trickle to keep warm.'},
+    {id:'kettle',name:'Kettle',icon:'i-kettle',w:1500,kind:'firm',req:[{at:h(7),dur:4},{at:h(15,30),dur:4}],note:'The most power-dense thing in most homes. 1,500 W for four minutes, and it wants it now.'},
+    {id:'toaster',name:'Toaster',icon:'i-toaster',w:900,kind:'firm',req:[{at:h(7,5),dur:3}],note:'Resistive wire glowing orange. Short, sharp, stackable in the worst way.'},
+    {id:'micro',name:'Microwave',icon:'i-microwave',w:1100,kind:'firm',req:[{at:h(7,10),dur:3},{at:h(12,30),dur:4},{at:h(18,40),dur:5}],note:'The label says 1,000 W of cooking power; it pulls more than that from the wall.'},
+    {id:'blender',name:'Blender',icon:'i-blender',w:500,kind:'flex',req:[{at:h(8),dur:2,win:30}],note:'A motor. Brief inrush, then steady. Easy to wait thirty seconds for.'},
+    {id:'dish',name:'Dishwasher',icon:'i-dishwasher',w:1200,kind:'shift',req:[{at:h(19,30),dur:60,win:300}],note:'Mostly a water heater in disguise. Runs happily at midnight.'}
+  ]},
+{ id:3, name:'The house panel', scene:'house', unit:'kW', cap:12000, start:h(6), end:h(24), icon:'i-panel',
+  blurb:'12 kW of service and the big 240-volt loads arrive.',
+  intro:'Now you run the whole panel. Big appliances (dryer, oven, EV charger) use 240 V circuits so they can pull more power through the same wire. The numbers are bigger but the rule is identical: total draw stays under the service ceiling.',
+  whatsNew:['Doubling voltage doubles what a wire can carry. That is why big loads get 240 V.','An EV charger is the largest load most homes will ever add.'],
+  lesson:'Dinner and an arriving EV collide almost every evening. Shifting the car to after 9 pm cost nobody anything. That is the household version of a time-of-use rate.',
+  always:[{id:'base',name:'Always-on',icon:'i-fridge',w:400,note:'Fridge, router, chargers, standby lights. The phantom load that never asks.'}],
+  loads:[
+    {id:'wh',name:'Water heater',icon:'i-water',w:4500,kind:'shift',req:[{at:h(6,30),dur:30,win:90},{at:h(20),dur:30,win:120}],note:'A tank of hot water is a battery you already own. It can reheat whenever.'},
+    {id:'kitchen',name:'Kitchen',icon:'i-kettle',w:1800,kind:'firm',req:[{at:h(7),dur:30},{at:h(12,30),dur:15},{at:h(18),dur:45}],note:'The whole kitchen circuit from last level, now one line item.'},
+    {id:'washer',name:'Washer',icon:'i-washer',w:500,kind:'shift',req:[{at:h(9),dur:40,win:480}],note:'Mostly a motor. Small. The dryer that follows is the real load.'},
+    {id:'dryer',name:'Clothes dryer',icon:'i-heater',w:5000,kind:'shift',req:[{at:h(10),dur:45,win:480}],note:'A heating element on a 240 V circuit. Five kilowatts, but nobody minds if it waits.'},
+    {id:'ac',name:'Air conditioning',icon:'i-ac',w:3500,kind:'flex',req:[{at:h(13),dur:360,win:120}],note:'A compressor. Pausing it for twenty minutes barely changes the room temperature.'},
+    {id:'oven',name:'Oven',icon:'i-oven',w:3000,kind:'firm',req:[{at:h(17,30),dur:60}],note:'Dinner is a firm load. Nobody wants to hear "later".'},
+    {id:'tv',name:'Lights and TV',icon:'i-tv',w:300,kind:'firm',req:[{at:h(18,30),dur:330}],note:'Small and firm. The stuff people notice instantly if it goes.'},
+    {id:'ev',name:'EV charger',icon:'i-ev',w:7200,kind:'shift',req:[{at:h(18),dur:180,win:330}],note:'7.2 kW for three hours. It arrives at the worst possible time and does not care when it charges.'}
+  ]},
+{ id:4, name:'Solar and storage', scene:'solar', unit:'kW', cap:8000, solar:5000, battery:{p:5000,e:10000}, start:h(6), end:h(24), icon:'i-sun',
+  blurb:'Older 8 kW service, but you have panels and a battery.',
+  intro:'This house has an older 8 kW service that cannot handle dinner and the AC together. But there are solar panels adding up to 5 kW at midday, and a 10 kWh battery you control. Charge it when the sun is generous. Discharge it when the evening bites.',
+  whatsNew:['Generation adds to your ceiling. Storage lets you move it in time.','The evening peak is when the sun leaves and everyone comes home.'],
+  lesson:'You ran the duck curve at kitchen scale: soak up midday sun into shiftable loads and the battery, then spend the battery at dinner. Utilities do exactly this with megawatts.',
+  always:[{id:'base',name:'Always-on',icon:'i-fridge',w:400,note:'The same phantom load as before.'}],
+  loads:[
+    {id:'wh',name:'Water heater',icon:'i-water',w:4500,kind:'shift',req:[{at:h(7),dur:30,win:300},{at:h(20),dur:30,win:120}],note:'Ideal midday load. Heat the tank on sunshine.'},
+    {id:'kitchen',name:'Kitchen',icon:'i-kettle',w:1800,kind:'firm',req:[{at:h(7),dur:30},{at:h(12,30),dur:15},{at:h(18),dur:45}],note:'Firm, three times a day.'},
+    {id:'pool',name:'Pool pump',icon:'i-pool',w:1500,kind:'shift',req:[{at:h(8),dur:240,win:480}],note:'Four hours a day, any four hours. A classic solar-soaking load.'},
+    {id:'dryer',name:'Clothes dryer',icon:'i-heater',w:5000,kind:'shift',req:[{at:h(10),dur:45,win:480}],note:'Run it at one in the afternoon and the panels pay for it.'},
+    {id:'ac',name:'Air conditioning',icon:'i-ac',w:3500,kind:'flex',req:[{at:h(13),dur:420,win:120}],note:'Runs through the peak. The battery is how you afford it at 7 pm.'},
+    {id:'oven',name:'Oven',icon:'i-oven',w:3000,kind:'firm',req:[{at:h(17,30),dur:60}],note:'Dinner. Firm.'},
+    {id:'tv',name:'Lights and TV',icon:'i-tv',w:300,kind:'firm',req:[{at:h(18,30),dur:330}],note:'Small and firm.'},
+    {id:'ev',name:'EV charger',icon:'i-ev',w:7200,kind:'shift',req:[{at:h(18),dur:180,win:330}],note:'Still the biggest load. Still happy to wait.'}
+  ]},
+{ id:5, name:'The street transformer', scene:'street', unit:'kW', cap:50000, start:h(6), end:h(24), icon:'i-pole',
+  blurb:'One 50 kVA transformer, ten homes, a heat wave.',
+  intro:'The gray can on the pole serves ten houses and is rated for 50 kW. It is sized on the bet that not everyone peaks at once. Today is a heat wave, and three neighbors just bought EVs. Loads now arrive as groups.',
+  whatsNew:['Diversity factor: equipment is sized assuming customers stagger. When they stop staggering, it fails.','Overloading a transformer does not trip instantly. It overheats, and its life gets shorter.'],
+  lesson:'You staggered the EVs by hand. Smart chargers and time-of-use rates do the same thing automatically, and that is why utilities push them: it is cheaper than a new transformer on every pole.',
+  always:[{id:'base',name:'Ten homes, baseline',icon:'i-homes',w:8000,note:'Fridges, routers, standby. Ten houses of phantom load.'}],
+  loads:[
+    {id:'wh1',name:'Water heaters',icon:'i-water',w:8000,kind:'shift',req:[{at:h(6),dur:60,win:90},{at:h(20,30),dur:60,win:150}],note:'Ten tanks reheating. Shiftable as a group.'},
+    {id:'morning',name:'Morning routines',icon:'i-kettle',w:12000,kind:'firm',req:[{at:h(6,30),dur:90}],note:'Kettles, toasters, hair dryers, ten houses at once. Firm.'},
+    {id:'pool',name:'Pool pumps',icon:'i-pool',w:3000,kind:'shift',req:[{at:h(9),dur:240,win:480}],note:'Two pools on the street.'},
+    {id:'laundry',name:'Laundry',icon:'i-washer',w:6000,kind:'shift',req:[{at:h(10),dur:60,win:480}],note:'A few dryers running. Nobody minds an afternoon slot.'},
+    {id:'ac',name:'AC, all ten homes',icon:'i-ac',w:20000,kind:'flex',req:[{at:h(13),dur:420,win:60}],note:'Heat wave. Twenty kilowatts of compressors, and people are not in a flexible mood.'},
+    {id:'dinner',name:'Dinner, ten kitchens',icon:'i-oven',w:15000,kind:'firm',req:[{at:h(17,30),dur:90}],note:'Ovens and stoves. Firm, and it lands on top of the AC.'},
+    {id:'ev1',name:'EV, house 3',icon:'i-ev',w:7000,kind:'shift',req:[{at:h(18),dur:180,win:330}],note:'Home from work at six. Needs three hours before morning.'},
+    {id:'ev2',name:'EV, house 6',icon:'i-ev',w:7000,kind:'shift',req:[{at:h(18,10),dur:180,win:320}],note:'Same story, ten minutes later.'},
+    {id:'ev3',name:'EV, house 9',icon:'i-ev',w:7000,kind:'shift',req:[{at:h(18,20),dur:180,win:310}],note:'And a third. Together they are almost half the transformer.'},
+    {id:'evening',name:'Evening lights and TV',icon:'i-tv',w:5000,kind:'firm',req:[{at:h(19),dur:240}],note:'Small per house, real in aggregate.'}
+  ]},
+{ id:6, name:'The feeder', scene:'feeder', unit:'MW', cap:5000000, battery:{p:1000000,e:4000000}, dr:{load:'ac',cut:0.4,dur:120}, start:h(5), end:h(24), icon:'i-grid',
+  blurb:'5 MW, a grid battery, and a demand-response program.',
+  intro:'You are the operator now. This feeder carries 5 MW out of the substation to a town. You have a 1 MW battery and, for the first time, a lever on the customers themselves: a demand-response program that trims enrolled air conditioners by 40% for two hours, once today. The industrial plant is on a firm contract. Everyone else is a phone call away.',
+  whatsNew:['Firm service is a contract. Curtail a firm customer and you owe them.','Demand response is capacity you buy from customers instead of building.'],
+  lesson:'Same evening peak as the house, three orders of magnitude bigger. You met it with three levers: shift the fleet, call the DR event, discharge storage. Every lever moves the shortfall to someone who agreed to carry it. That agreement is the whole job.',
+  always:[{id:'base',name:'Residential baseline',icon:'i-homes',w:1500000,note:'Two thousand homes, fridges humming.'}],
+  loads:[
+    {id:'irr',name:'Irrigation pumps',icon:'i-pool',w:400000,kind:'shift',req:[{at:h(5),dur:180,win:600}],note:'Farms on the edge of town. Run them whenever the feeder is quiet.'},
+    {id:'plant',name:'Industrial plant',icon:'i-factory',w:1000000,kind:'firm',req:[{at:h(6),dur:960}],note:'On a firm-service contract. They pay a premium so that they are never curtailed. Honor it.'},
+    {id:'comm',name:'Commercial district',icon:'i-office',w:1200000,kind:'firm',req:[{at:h(8),dur:600}],note:'Offices, shops, a hospital. Firm during business hours.'},
+    {id:'ac',name:'Residential AC',icon:'i-ac',w:1300000,kind:'flex',req:[{at:h(13),dur:420,win:30}],note:'Enrolled in demand response. Trimming it is allowed, and paid for.'},
+    {id:'fleet',name:'EV fleet depot',icon:'i-ev',w:600000,kind:'shift',req:[{at:h(17),dur:240,win:360}],note:'Delivery vans back at five. They need to be full by morning, not by six.'},
+    {id:'evening',name:'Evening residential',icon:'i-tv',w:900000,kind:'firm',req:[{at:h(18),dur:300}],note:'Cooking, lights, screens. Firm and predictable.'}
+  ]}
+];
+
+var NOTES = [
+  ['Watt (W)','How fast energy is flowing right now. A rate, like gallons per minute.','Kilowatt, megawatt','Same unit, more zeros. A street is kilowatts; a feeder is megawatts.'],
+  ['Ceiling','The most a strip, breaker, or panel can carry.','Capacity','The nameplate limit of a transformer, feeder, or plant.'],
+  ['Breaker trip','The circuit shuts itself off to protect the wire.','Protective relay','Grid equipment does the same thing at scale, and for the same reason.'],
+  ['Turning something off','Declining a load to stay under the ceiling.','Curtailment','Reducing service to some customers so the system holds.'],
+  ['Later','Deferring a load that does not care when it runs.','Load shifting','Moving demand to a cheaper, quieter hour. Time-of-use rates pay people to do this.'],
+  ['Firm load','Wants power now. Dinner, lights, the laptop mid-contract.','Firm service','A contract that guarantees supply. The customer pays extra for the guarantee.'],
+  ['Flexible load','Can be trimmed for a while without much complaint. The AC.','Demand response','Customers agree in advance to be trimmed during peaks, usually for a payment.'],
+  ['Always-on','The fridge and the phantom loads that never ask.','Base load','The floor of demand that is there every hour of every day.'],
+  ['Solar panels','Generation that adds to your ceiling when the sun is out.','Distributed generation','Customer-owned generation the grid has to plan around.'],
+  ['Home battery','Store midday sun, spend it at dinner.','BESS','Battery energy storage system. Same job, in shipping containers.'],
+  ['The evening pile-up','Sun leaves, everyone comes home, EVs plug in.','The duck curve','The daily shape of net demand once solar is common. The evening ramp is the hard part.'],
+  ['Not everyone at once','Why a power strip survives a normal day.','Diversity factor','Equipment is sized assuming customers stagger. Heat waves and EVs erode that assumption.']
+];
+
+/* ---------- barcode catalog (build mode) ---------- */
+/* fuel 'e' = electric, 'g' = gas (btu per hour; w is any electric motor or blower that comes with it) */
+var CATALOG = [
+  {code:'10001',cat:'app',id:'fridge',name:'Fridge',icon:'i-fridge',fuel:'e',w:120,always:true,cycle:{every:40,dur:3,w:150},note:'Runs all day. Its compressor kicks in now and then, and that surge is what causes mystery trips.'},
+  {code:'10002',cat:'app',id:'kettle',name:'Kettle',icon:'i-kettle',fuel:'e',w:1500,kind:'firm',req:[{at:h(7),dur:4},{at:h(15,30),dur:4}],note:'The most power-dense thing in most homes. 1,500 W for four minutes, and it wants it now.'},
+  {code:'10003',cat:'app',id:'micro',name:'Microwave',icon:'i-microwave',fuel:'e',w:1100,kind:'firm',req:[{at:h(7,10),dur:3},{at:h(12,30),dur:4},{at:h(18,40),dur:5}],note:'The label says 1,000 W of cooking power; it pulls more than that from the wall.'},
+  {code:'10004',cat:'app',id:'toaster',name:'Toaster',icon:'i-toaster',fuel:'e',w:900,kind:'firm',req:[{at:h(7,5),dur:3}],note:'Resistive wire glowing orange. Short, sharp, stackable in the worst way.'},
+  {code:'10005',cat:'app',id:'coffee',name:'Coffee maker',icon:'i-coffee',fuel:'e',w:900,kind:'shift',req:[{at:h(6,45),dur:10,win:60}],note:'A heating plate and a pump. Nine hundred watts while brewing.'},
+  {code:'10006',cat:'app',id:'dish',name:'Dishwasher',icon:'i-dishwasher',fuel:'e',w:1200,kind:'shift',req:[{at:h(19,30),dur:60,win:300}],note:'Mostly a water heater in disguise. Runs happily at midnight.'},
+  {code:'10007',cat:'app',id:'washer',name:'Washer',icon:'i-washer',fuel:'e',w:500,kind:'shift',req:[{at:h(9),dur:40,win:480}],note:'Mostly a motor. Small. The dryer that follows is the real load.'},
+  {code:'10008',cat:'app',id:'edryer',name:'Electric dryer',icon:'i-heater',fuel:'e',w:5000,kind:'shift',req:[{at:h(10),dur:45,win:480}],note:'A heating element on a 240 V circuit. Five kilowatts, but nobody minds if it waits.'},
+  {code:'10009',cat:'app',id:'gdryer',name:'Gas dryer',icon:'i-heater',fuel:'g',btu:22000,w:300,kind:'shift',req:[{at:h(10),dur:45,win:480}],note:'The heat comes from gas. The panel only sees a 300 W drum motor.'},
+  {code:'10010',cat:'app',id:'heater',name:'Space heater',icon:'i-heater',fuel:'e',w:1200,kind:'flex',req:[{at:h(7),dur:90,win:60},{at:h(20),dur:120,win:60}],note:'A resistive coil: 1,200 W the moment it clicks on.'},
+  {code:'10011',cat:'app',id:'wac',name:'Window AC',icon:'i-ac',fuel:'e',w:1200,kind:'flex',req:[{at:h(13),dur:360,win:120}],note:'A compressor. Pausing it for twenty minutes barely changes the room temperature.'},
+  {code:'10012',cat:'app',id:'tv',name:'TV and screens',icon:'i-tv',fuel:'e',w:200,kind:'firm',req:[{at:h(18,30),dur:330}],note:'Small and firm. The stuff people notice instantly if it goes.'},
+  {code:'10013',cat:'app',id:'hdryer',name:'Hair dryer',icon:'i-dryer',fuel:'e',w:1400,kind:'firm',req:[{at:h(7,30),dur:5}],note:'Resistive and huge. Five minutes is still five minutes of 1,400 W.'},
+  {code:'10014',cat:'app',id:'eoven',name:'Electric range',icon:'i-oven',fuel:'e',w:3000,kind:'firm',req:[{at:h(17,30),dur:60}],note:'Dinner is a firm load. Nobody wants to hear "later".'},
+  {code:'10015',cat:'app',id:'goven',name:'Gas range',icon:'i-oven',fuel:'g',btu:12000,w:0,kind:'firm',req:[{at:h(7),dur:20},{at:h(18),dur:45}],note:'Dinner, but on the other meter. The electric panel never sees it.'},
+  {code:'20001',cat:'ev',id:'ev',name:'EV, Level 1 charger',icon:'i-ev',fuel:'e',w:1400,kind:'shift',req:[{at:h(18),dur:600,win:120}],note:'A normal wall outlet. 1.4 kW, most of the night.'},
+  {code:'20002',cat:'ev',id:'ev',name:'EV, Level 2 charger',icon:'i-ev',fuel:'e',w:7200,kind:'shift',req:[{at:h(18),dur:180,win:330}],note:'7.2 kW for three hours. Arrives at the worst possible time and does not care when it charges.'},
+  {code:'20003',cat:'ev',id:'ev',name:'EV, Level 2 fast',icon:'i-ev',fuel:'e',w:11500,kind:'shift',req:[{at:h(18),dur:120,win:390}],note:'11.5 kW. On a small service this is the whole ceiling by itself.'},
+  {code:'30001',cat:'fix',id:'lights',name:'LED lighting',icon:'i-lamp',fuel:'e',w:100,kind:'firm',req:[{at:h(18),dur:300}],note:'LEDs sip. Lighting is rarely the problem; it just gets blamed first.'},
+  {code:'30002',cat:'fix',id:'lights',name:'Incandescent lighting',icon:'i-lamp',fuel:'e',w:600,kind:'firm',req:[{at:h(18),dur:300}],note:'Six times the LED draw for the same light. Mostly heat.'},
+  {code:'30003',cat:'fix',id:'ewh',name:'Electric water heater',icon:'i-water',fuel:'e',w:4500,kind:'shift',req:[{at:h(6,30),dur:30,win:90},{at:h(20),dur:30,win:120}],note:'A tank of hot water is a battery you already own. It can reheat whenever.'},
+  {code:'30004',cat:'fix',id:'gwh',name:'Gas water heater',icon:'i-water',fuel:'g',btu:40000,w:0,kind:'shift',req:[{at:h(6,30),dur:30,win:90},{at:h(20),dur:30,win:120}],note:'Same tank, other meter. Zero watts on the panel.'},
+  {code:'30005',cat:'fix',id:'ac',name:'Central AC',icon:'i-ac',fuel:'e',w:3500,kind:'flex',req:[{at:h(13),dur:360,win:120}],note:'The big compressor. Runs through the afternoon peak.'},
+  {code:'30006',cat:'fix',id:'furnace',name:'Gas furnace',icon:'i-heater',fuel:'g',btu:80000,w:400,kind:'flex',req:[{at:h(6),dur:90,win:30},{at:h(19),dur:120,win:60}],note:'80,000 BTU of gas heat. The panel only sees the blower fan.'},
+  {code:'30007',cat:'fix',id:'pool',name:'Pool pump',icon:'i-pool',fuel:'e',w:1500,kind:'shift',req:[{at:h(8),dur:240,win:480}],note:'Four hours a day, any four hours. A classic shiftable load.'},
+  {code:'30008',cat:'fix',id:'base',name:'Always-on base',icon:'i-homes',fuel:'e',w:200,always:true,note:'Router, chargers, standby lights. The phantom load that never asks.'}
+];
+var CATNAMES = {app:'Appliances', ev:'EV', fix:'Building fixtures'};
+
+/* ---------- state ---------- */
+var G = null;
+var BUILD_V = 5;
+function freshBuild(){ return {v:BUILD_V, started:false, addr:'', cap:12000, pv:0, items:[], pos:{}, plot:null, plan:null, wiz:null, floor:0, edit:false, sel:null, selRoom:null}; }
+/* undo/redo: whole-state snapshots before each change */
+var UNDO = {stack:[], redo:[]};
+function snapB(){ return JSON.stringify(B); }
+function pushUndo(){ UNDO.stack.push(snapB()); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; }
+function undo(){ if (!UNDO.stack.length) return; UNDO.redo.push(snapB()); B = JSON.parse(UNDO.stack.pop()); B.sel=null; if (T) T.framed=false; renderBuild(); }
+function redo(){ if (!UNDO.redo.length) return; UNDO.stack.push(snapB()); B = JSON.parse(UNDO.redo.pop()); B.sel=null; if (T) T.framed=false; renderBuild(); }
+document.addEventListener('keydown', function(e){ if (el('s-build').className.indexOf('on')<0 || el('modal').className.indexOf('on')>=0) return; if (e.key==='Escape') { closeMenus(); return; } var tag = (e.target.tagName||'').toLowerCase(); if (tag==='input'||tag==='select'||tag==='textarea') return; if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); } else if (e.key==='Delete'||e.key==='Backspace') { if (B.edit && B.selRoom) { e.preventDefault(); deleteModule(); } else if (!B.edit && B.sel) { e.preventDefault(); removeItem(B.sel); } } });
+var B = load('headroom.build'); if (!B || B.v !== BUILD_V) B = freshBuild();
+if (!B.pos) B.pos = {}; B.sel = null; B.selRoom = null;
+var progress = load('headroom.progress') || {stars:[0,0,0,0,0,0]};
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function el(id){ return document.getElementById(id); }
+
+function fmtW(w, unit){
+  if (unit==='W') return Math.round(w).toLocaleString() + ' W';
+  if (unit==='kW') return (w/1000).toFixed(1).replace(/\.0$/,'') + ' kW';
+  return (w/1e6).toFixed(2).replace(/0$/,'').replace(/\.$/,'') + ' MW';
+}
+function fmtT(m){ var hh = Math.floor(m/60)%24, mm = m%60; var ap = hh>=12?'pm':'am'; var h12 = hh%12; if(h12===0) h12=12; return h12+':'+(mm<10?'0':'')+mm+' '+ap; }
+function fmtDur(m){ if (m<60) return m+' min'; var hh=Math.floor(m/60), mm=m%60; return hh+' h'+(mm?' '+mm+' min':''); }
+
+/* ---------- home ---------- */
+function starStr(n, big){ var s=''; for(var i=0;i<3;i++) s += i<n ? '★' : '<span class="e">★</span>'; return s; }
+/* splash skyline: dark silhouette of towers with lit windows */
+function skylineSVG(){
+  var W=600, H=300, s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">', x=0, k=7;
+  var rnd = function(){ k = (k*9301+49297)%233280; return k/233280; };
+  s += '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2F4A"/><stop offset="1" stop-color="#0F1526"/></linearGradient></defs>';
+  s += '<rect x="0" y="'+(H-40)+'" width="'+W+'" height="40" fill="url(#sk)"/>';
+  while (x < W) { var w = 18+rnd()*46, h = 40+rnd()*150, y = H-40-h; s += '<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+(h+40).toFixed(0)+'" fill="url(#sk)" opacity=".95"/>';
+    for (var wy=y+8; wy<H-52; wy+=12) for (var wx=x+4; wx<x+w-6; wx+=8) if (rnd()<0.35) s += '<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="3" height="5" fill="#FFD98A" opacity="'+(0.5+rnd()*0.5).toFixed(2)+'"/>';
+    if (rnd()<0.2) s += '<rect x="'+(x+w/2-1).toFixed(0)+'" y="'+(y-14).toFixed(0)+'" width="2" height="14" fill="#0F1526"/>';
+    x += w + 4 + rnd()*10; }
+  return s+'</svg>';
+}
+/* isometric white city with pins, like an asset map */
+function isoCitySVG(seed, pins){
+  var W=600, H=420, s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">', k=seed||3;
+  var rnd = function(){ k = (k*9301+49297)%233280; return k/233280; };
+  var ox=W/2, oy=40, tw=26, th=13; /* iso tile: (i,j) -> screen */
+  var P = function(i,j){ return [ox+(i-j)*tw, oy+(i+j)*th]; };
+  s += '<rect width="'+W+'" height="'+H+'" fill="#F3F5F8"/>';
+  var n=14, roads = {};
+  for (var r=2; r<n; r+=4) roads['r'+r]=1;
+  /* ground and roads */
+  for (var i=0;i<n;i++) for (var j=0;j<n;j++){ var a=P(i,j), b=P(i+1,j), c=P(i+1,j+1), d=P(i,j+1), road = roads['r'+i] || roads['r'+j]; s += '<polygon points="'+a+' '+b+' '+c+' '+d+'" fill="'+(road?'#D8E1EA':'#EEF1F5')+'" stroke="#E3E8EE" stroke-width=".6"/>'; if (road && ((roads['r'+i] && j%2===0) || (roads['r'+j] && i%2===0))) { var m1=[(a[0]+d[0])/2,(a[1]+d[1])/2], m2=[(b[0]+c[0])/2,(b[1]+c[1])/2]; if (roads['r'+j]) { m1=[(a[0]+b[0])/2,(a[1]+b[1])/2]; m2=[(d[0]+c[0])/2,(d[1]+c[1])/2]; } s += '<line x1="'+m1[0]+'" y1="'+m1[1]+'" x2="'+m2[0]+'" y2="'+m2[1]+'" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 5"/>'; } }
+  /* buildings, drawn back to front */
+  var cells=[]; for (var i2=0;i2<n;i2++) for (var j2=0;j2<n;j2++) if (!(roads['r'+i2]||roads['r'+j2]) && rnd()<0.8) cells.push([i2,j2]);
+  cells.sort(function(u,v){ return (u[0]+u[1])-(v[0]+v[1]); });
+  cells.forEach(function(c){ var i=c[0], j=c[1], h = 10+rnd()*(rnd()<0.15?70:32), a=P(i,j), b=P(i+1,j), cc=P(i+1,j+1), d=P(i,j+1), sh=0.18;
+    var a2=[a[0]+(b[0]-a[0])*sh, a[1]+(b[1]-a[1])*sh]; /* inset footprint */
+    var A=[a[0]+2,a[1]], Bp=[b[0]-2,b[1]], C=[cc[0]-2,cc[1]], D=[d[0]+2,d[1]];
+    var top=[A,Bp,C,D].map(function(q){ return [q[0], q[1]-h]; });
+    s += '<polygon points="'+D+' '+C+' '+[C[0],C[1]-h]+' '+[D[0],D[1]-h]+'" fill="#E1E6EC" stroke="#C9D1DB" stroke-width=".8"/>';
+    s += '<polygon points="'+C+' '+Bp+' '+[Bp[0],Bp[1]-h]+' '+[C[0],C[1]-h]+'" fill="#F0F3F7" stroke="#C9D1DB" stroke-width=".8"/>';
+    s += '<polygon points="'+top.map(function(q){return q.join(',');}).join(' ')+'" fill="#FFFFFF" stroke="#C9D1DB" stroke-width=".8"/>';
+    if (h>30) for (var wy=6; wy<h-6; wy+=9) { s += '<line x1="'+(D[0]+3)+'" y1="'+(D[1]-wy)+'" x2="'+(C[0]-3)+'" y2="'+(C[1]-wy)+'" stroke="#CFD7E0" stroke-width=".8"/>'; }
+  });
+  (pins||[]).forEach(function(pn){ var q = P(pn[0],pn[1]); s += '<g transform="translate('+q[0]+' '+(q[1]-26)+')"><path d="M0 22 C-9 12 -11 8 -11 0 A11 11 0 0 1 11 0 C11 8 9 12 0 22Z" fill="#1F2937" stroke="#fff" stroke-width="2"/><circle r="6" fill="#fff"/><circle r="2.2" fill="#1B8A99"/></g>'; });
+  return s+'</svg>';
+}
+function renderSplash(){ el('skyline').innerHTML = skylineSVG(); el('city-steps').innerHTML = isoCitySVG(11, [[3,4],[9,6],[6,10],[11,11]]); el('city-home').innerHTML = isoCitySVG(5, [[4,3],[8,8],[10,5]]); var c = el('splash-cont'); c.className = 'cta ghost'+(B.started?' on':''); }
+function renderHome(){
+  var hh = '', done = 0;
+  hh += '<button class="row2 build" onclick="openBuild()"><div class="nm"><div class="n"><svg class="ic"><use href="#i-homes"/></svg></div><div><b>Build your own</b><small>Your address, your rooms, your loads</small></div></div><span class="ce">'+(B.started ? fmtW(B.cap,'kW') : '—')+'</span><span class="chip none">'+(B.started ? B.items.length+' items' : 'Start')+'</span></button>';
+  LEVELS.forEach(function(L,i){
+    var unlocked = i===0 || progress.stars[i-1] > 0, st = progress.stars[i]; if (st>0) done++;
+    var chip = !unlocked ? '<span class="chip none">Locked</span>' : (st===3 ? '<span class="chip">3 stars</span>' : st===2 ? '<span class="chip mid">2 stars</span>' : st===1 ? '<span class="chip low">1 star</span>' : '<span class="chip none">New</span>');
+    hh += '<button class="row2'+(unlocked?'':' locked')+'" '+(unlocked?'onclick="startLevel('+i+')"':'disabled')+'><div class="nm"><div class="n"><svg class="ic"><use href="#'+L.icon+'"/></svg></div><div><b>'+L.name+'</b><small>'+L.blurb+'</small></div></div><span class="ce">'+fmtW(L.cap, L.unit)+'</span>'+chip+'</button>';
+  });
+  el('tiles').innerHTML = hh;
+  el('lv-count').textContent = '('+done+' of '+LEVELS.length+')';
+  renderSplash();
+}
+/* ---------- build mode ---------- */
+function saveBuild(){ if (B.plot) delete B.plot._rooms; save('headroom.build', B); }
+function openBuild(){ show('s-build'); renderBuild(); if (T) { size3D(); if (!T.running) loop3D(); } if (!B.started) setInfo(''); }
+function clearBuild(){ if (!B.items.length || confirm('Remove everything from this building?')) { pushUndo(); B.items = []; B.pos = {}; B.sel = null; renderBuild(); } }
+function startOver(){ if (!confirm('Clear everything? This removes the address, outline, rooms, and scanned items. Undo can bring it back.')) return; pushUndo(); B = freshBuild(); try { localStorage.removeItem('headroom.build'); } catch(e){} if (T) T.framed = false; renderBuild(); setInfo(''); }
+function catItem(code){ return CATALOG.filter(function(c){ return c.code===code; })[0]; }
+function addCode(code){
+  code = (code||'').replace(/\D/g,'');
+  var c = catItem(code);
+  if (!c) { openCatalog(B.lastCat||'app', 'No match for bar code '+(code||'(blank)')+'. Try one from the list.'); return; }
+  var n = B.items.filter(function(x){ return x.code===code; }).length;
+  pushUndo(); var uid = code+'_'+(n+1); B.items.push({code:code, uid:uid});
+  if (B.floor) { B.pos[uid] = defaultPos(uid); }
+  renderBuild();
+  openCatalog(c.cat, 'Added '+c.name+'.');
+}
+function removeItem(uid){ pushUndo(); B.items = B.items.filter(function(x){ return x.uid!==uid; }); if (B.pos) delete B.pos[uid]; if (B.sel===uid) B.sel=null; renderBuild(); }
+function buildTotals(){
+  var e=0, g=0, gw=0, byCat={app:0,ev:0,fix:0};
+  B.items.forEach(function(x){ var c=catItem(x.code); if(!c) return; byCat[c.cat]++; e += c.w||0; if (c.fuel==='g') { g += c.btu||0; gw += c.w||0; } });
+  return {e:e, g:g, gw:gw, byCat:byCat};
+}
+function buildSolar(){ return B.pv===2 ? 5000 : (B.pv===1 ? 3000 : 0); }
+function buildStats(){
+  var t = buildTotals(), kwh=0, therms=0;
+  B.items.forEach(function(x){ var c=catItem(x.code); if(!c) return;
+    if (c.always) kwh += (c.w*18 + (c.cycle ? c.cycle.w*18*c.cycle.dur/c.cycle.every : 0))/1000;
+    else (c.req||[]).forEach(function(r){ if (c.fuel==='g') therms += c.btu*r.dur/60/100000; if (c.w) kwh += c.w*r.dur/60/1000; });
+  });
+  return {e:t.e, g:t.g, gw:t.gw, byCat:t.byCat, kwh:kwh, therms:therms, co2: kwh*0.23 + therms*5.3, cap: B.cap + buildSolar()};
+}
+function renderBuild(){
+  saveBuild();
+  el('b-addr').value = B.addr||'';
+  var svc = el('b-svc'); if (!Array.prototype.some.call(svc.options, function(o){ return +o.value===B.cap; })) { var op = document.createElement('option'); op.value = B.cap; op.textContent = 'Custom, '+fmtW(B.cap,'kW'); svc.appendChild(op); } svc.value = String(B.cap||12000);
+  el('b-pv').value = String(B.pv||0);
+  var st = buildStats(), p = effPlot();
+  ['app','ev','fix'].forEach(function(k){ var b = el('bc-'+k); b.textContent = st.byCat[k]; b.style.display = st.byCat[k] ? 'flex' : 'none'; });
+  var head = st.cap - st.e;
+  el('b-ind').innerHTML =
+    '<div class="ind e"><span>Peak, everything at once</span><b>'+fmtW(st.e,'kW')+'</b><small>ceiling '+fmtW(st.cap,'kW')+(buildSolar()?' at solar noon':'')+' · '+(head>=0 ? 'headroom '+fmtW(head,'kW') : 'over by '+fmtW(-head,'kW'))+'</small></div>'
+    + '<div class="ind e"><span>Electricity, per day</span><b>'+st.kwh.toFixed(0)+'<i>kWh</i></b><small>from the request schedules</small></div>'
+    + '<div class="ind g"><span>Gas, per day</span><b>'+(st.g ? st.therms.toFixed(1) : '0')+'<i>therms</i></b><small>'+(st.g ? (st.g/1000).toFixed(0)+'k BTU/h connected · never on the panel' : 'no gas appliances yet')+'</small></div>'
+    + '<div class="ind c"><span>Emissions, per day</span><b>'+st.co2.toFixed(0)+'<i>kg CO₂</i></b><small>rough: 0.23 kg per kWh, 5.3 kg per therm</small></div>'
+    + '<div class="ind b"><span>Building</span><b>'+p.sqft.toLocaleString()+'<i>sq ft</i></b><small>'+p.levels+(p.levels===1?' story':' stories')+' · '+B.items.length+' items · '+(p.generic ? 'blank outline' : p.hood.length+' neighbors')+'</small></div>';
+  el('b-attr').textContent = (B.plot && !B.plot.none && !B.plot.generic) ? '© OpenStreetMap contributors' : '';
+  if (!B.started) { B.edit = false; if (B.view==='list') B.view='stage'; }
+  renderFloors();
+  if (B.edit) renderPlan();
+  else if (has3D()) { if (!T) init3D(); build3D(); }
+  else renderCanvas();
+  renderTools();
+}
+function renderFloors(){
+  var p = effPlot(), hh='';
+  if (!(B.floor < p.levels)) B.floor = 0;
+  hh += '<div class="it'+(B.view!=='list'&&!B.edit?' on':'')+'" onclick="B.edit=false;setView(\'stage\')"><svg class="ic"><use href="#i-homes"/></svg>3D stage</div>';
+  hh += '<div class="it'+(B.edit?' on':'')+'" onclick="if(B.started){B.edit=true;B.sel=null;setView(\'stage\')}"><svg class="ic"><use href="#i-grid"/></svg>Fix the plan</div>';
+  hh += '<div class="it'+(B.view==='list'?' on':'')+'" onclick="setView(\'list\')"><svg class="ic"><use href="#i-book"/></svg>Item list</div>';
+  if (B.started) for (var i=0;i<Math.min(p.levels,6);i++) hh += '<div class="it sub'+(B.floor===i?' on':'')+'" onclick="B.floor='+i+';renderBuild()">'+floorName(i)+'</div>';
+  if (p.hood && p.hood.length) hh += '<div class="it sub" onclick="B.showHood=(B.showHood===false);renderBuild()">'+(B.showHood!==false?'☑':'☐')+' Neighbors</div>';
+  el('b-floors').innerHTML = hh;
+  el('dt-stage').className = 'stage'+(B.edit?' edit':'')+(B.started?'':' empty')+(B.view==='list'?' list':'');
+  el('b-urban').className = 'dt-body'+(B.edit?' editing':'')+(B.sideOpen?' side':'');
+  el('b-lv').value = String(effPlot().levels);
+  renderPalette();
+  el('b-hint').textContent = B.edit ? 'Drag rooms to move them. Tap a room edge for a door, a corner or length to fix the outline.' : 'Drag to orbit. Drag a token to move it.';
+  el('dt-crumb').textContent = B.started ? (B.plot && B.plot.label ? B.plot.label : 'Building') + (B.edit ? ' · '+floorName(B.floor||0) : '') : 'Building';
+  var eb = el('ft-edit'); eb.className = 'dt-ico'+(B.edit?' on':''); eb.disabled = !B.started;
+  renderMenus(); renderFoot(); renderList();
+}
+function setView(v){ B.view = v; if (v==='list') { B.edit = false; } renderBuild(); }
+function renderFoot(){
+  var st = buildStats(), pct = st.cap ? Math.min(1, st.e/st.cap) : 0, head = st.cap - st.e;
+  el('ft-l').textContent = B.started ? fmtW(st.e,'kW') : '--'; el('ft-r').textContent = B.started ? fmtW(st.cap,'kW') : '--';
+  var f = el('ft-fill'); f.style.width = (B.started ? pct*100 : 0)+'%'; f.className = pct>0.9 ? 'hot' : '';
+  el('ft-e').textContent = B.started ? 'Electric '+fmtW(st.e,'kW')+' of '+fmtW(st.cap,'kW') : 'Electric --';
+  el('ft-g').textContent = B.started ? (st.g ? 'Gas '+(st.g/1000).toFixed(0)+'k BTU/h' : 'Gas 0') : 'Gas --';
+  var v = el('ft-vol'); v.style.width = (B.started ? Math.max(0, Math.min(1, head/Math.max(1,st.cap)))*100 : 0)+'%'; v.className = head<0 ? 'hot' : ''; v.parentNode.title = B.started ? 'Headroom '+fmtW(Math.max(0,head),'kW') : '';
+}
+/* menu bar */
+var MENU_OPEN = null;
+function renderMenus(){
+  var p = effPlot();
+  var M = [
+    ['Building', [['Look up address…', "el('b-addr').focus()"], ['Blank lot', 'blankLot()'], ['Import specs…', "el('b-file').click()"], ['Download template', 'downloadTemplate()'], null, ['Clear everything', 'startOver()'], null, ['Back to levels', "renderHome();show('s-home')"]]],
+    ['Rooms', [['Fix the plan', "if(B.started){B.edit=true;setView('stage')}", !B.started], ['Done editing', "B.edit=false;renderBuild()", !B.edit], ['Clear this floor', 'clearRooms()', !B.started], null].concat([].concat.apply([], ROOM_GROUPS.map(function(g){ return [{h:g[0]}].concat(g[1].map(function(n){ return [n, "addModule('"+n+"')", !B.started]; })); })))],
+    ['Appliances', [['Appliance spec…', "openCatalog('app')"], ['EV spec…', "openCatalog('ev')"], ['Building fixtures…', "openCatalog('fix')"], null, ['Remove selected', 'if(B.sel)removeItem(B.sel)', !B.sel], ['Clear all items', 'clearBuild()', !B.items.length]]],
+    ['View', [['3D stage', "B.edit=false;setView('stage')"], ['Item list', "setView('list')"], null].concat(B.started ? Array.apply(null, Array(Math.min(p.levels,6))).map(function(_,i){ return [(B.floor===i?'● ':'○ ')+floorName(i), 'B.floor='+i+';renderBuild()']; }) : []).concat(p.hood && p.hood.length ? [null, [(B.showHood!==false?'☑ ':'☐ ')+'Neighbors', 'B.showHood=(B.showHood===false);renderBuild()']] : []).concat([null, ['Undo', 'undo()', !UNDO.stack.length], ['Redo', 'redo()', !UNDO.redo.length]])],
+    ['Help', [['Field notes', 'openNotes()'], ['How this works', 'openHelp()']]]
+  ];
+  var hh = '<button class="dt-ico" style="display:none" id="dt-burger" onclick="B.sideOpen=!B.sideOpen;renderBuild()">☰</button>';
+  M.forEach(function(m, i){ hh += '<div class="m" id="mn'+i+'"><button onclick="toggleMenu('+i+')" onmouseenter="if(MENU_OPEN!==null&&MENU_OPEN!=='+i+')toggleMenu('+i+')">'+m[0]+'</button><div class="dd">';
+    m[1].forEach(function(it){ if (it===null) hh += '<hr>'; else if (it.h) hh += '<div class="h">'+it.h+'</div>'; else hh += '<button onclick="closeMenus();'+it[1].replace(/"/g,'&quot;')+'"'+(it[2]?' disabled':'')+'>'+it[0]+'</button>'; });
+    hh += '</div></div>'; });
+  el('dt-menu').innerHTML = hh;
+  if (window.innerWidth < 760) el('dt-burger').style.display = 'inline-block';
+}
+function toggleMenu(i){ var was = MENU_OPEN; closeMenus(); if (was!==i) { MENU_OPEN = i; el('mn'+i).className = 'm open'; } }
+function closeMenus(){ MENU_OPEN = null; document.querySelectorAll('.dt-menu .m').forEach(function(m){ m.className='m'; }); }
+document.addEventListener('pointerdown', function(e){ if (MENU_OPEN!==null && !(e.target.closest && e.target.closest('.dt-menu'))) closeMenus(); });
+function openHelp(){ openSheet('<h2>Headroom Builder</h2><p class="body">Pick a source on the left: look up an address for the real outline, lay out a blank lot, or drop a spec file. Add rooms from the Rooms list and drag them into place on the plan. Scan in appliances, an EV, and fixtures by bar code. The meters add it up; the bar at the bottom shows connected load against the service ceiling. Press play to run the day.</p><div class="row"><button class="btn sun" onclick="closeSheet()">Got it</button></div>'); }
+/* list view of scanned items */
+function roomAt(fx, fy, f){ var p = effPlot(), x = fx*p.w, y = fy*p.h, fl = floorOf(p.plan, f); var m = fl.mods.filter(function(m){ return x>=m.x&&x<=m.x+m.w&&y>=m.y&&y<=m.y+m.h; })[0]; return m ? m.name : ''; }
+function renderList(){
+  var box = el('dt-list'), q = hnorm(B.q||''), rows = '';
+  var items = B.items.map(function(x){ var c = catItem(x.code); if (!c) return null; var pos = B.pos[x.uid], room = pos ? roomAt(pos[0], pos[1], pos[2]||0) : (B.started ? roomAt.apply(null, defaultPos(x.uid)) : ''); return {uid:x.uid, name:c.name, code:c.code, w:c.w||0, btu:c.btu||0, fuel:c.fuel, kind:c.always?'background':(c.kind||''), room:room, floor: pos ? (pos[2]||0) : 0}; }).filter(Boolean);
+  if (q) items = items.filter(function(i){ return (hnorm(i.name)+' '+i.code+' '+hnorm(i.room)).indexOf(q)>=0; });
+  if (!items.length) { box.innerHTML = '<div class="none">'+(B.items.length ? 'Nothing matches.' : 'No items scanned in yet. Use the Appliances sources on the left.')+'</div>'; return; }
+  items.forEach(function(i){ rows += '<tr class="'+(B.sel===i.uid?'on':'')+'" onclick="B.sel=(B.sel===\''+i.uid+'\')?null:\''+i.uid+'\';renderList()"><td>'+i.name+'</td><td class="mut">'+i.code+'</td><td>'+(i.fuel==='g' ? (i.btu/1000).toFixed(0)+'k BTU/h'+(i.w?' + '+fmtW(i.w,'W'):'') : fmtW(i.w,'W'))+'</td><td class="mut">'+i.kind+'</td><td>'+(i.room||'—')+'</td><td class="mut">'+floorName(i.floor)+'</td><td><button class="dt-btn" onclick="event.stopPropagation();removeItem(\''+i.uid+'\')">Remove</button></td></tr>'; });
+  box.innerHTML = '<table><thead><tr><th>Item</th><th>Code</th><th>Load</th><th>Kind</th><th>Room</th><th>Floor</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function floorName(i){ return i===0 ? 'Ground' : (i+1)+(i===1?'nd':(i===2?'rd':'th'))+' floor'; }
+function renderTools(){
+  var t = el('b-tools'), it = B.sel && buildItems().filter(function(i){ return i.uid===B.sel; })[0], p = effPlot();
+  t.className = 'tools'+((B.edit || it) && B.started ? ' on' : '');
+  if (it) {
+    var pos = B.pos[it.uid] || [0.5,0.5,0], fl = pos[2]||0, opts='';
+    for (var i=0;i<p.levels;i++) opts += '<option value="'+i+'"'+(i===fl?' selected':'')+'>'+floorName(i)+'</option>';
+    t.innerHTML = '<span>Selected: <b>'+it.name+'</b></span>'+(p.levels>1 ? '<select onchange="moveFloor(\''+it.uid+'\',+this.value)">'+opts+'</select>' : '')+'<button class="btn sm" style="background:var(--ember);color:#fff" onclick="removeItem(\''+it.uid+'\')">Remove</button>';
+  }
+  else if (!B.started) t.innerHTML = '';
+  else if (B.edit) { var sm = selMod();
+    if (sm) t.innerHTML = '<span><b>'+sm.name+'</b> · '+fmtLen(sm.w).replace(' ft','')+' × '+fmtLen(sm.h)+'</span><button class="btn sm soft" onclick="openRename(B.selRoom)">Rename</button><button class="btn sm soft" onclick="rotateModule()">Rotate</button><button class="btn sm soft" onclick="splitModule()">Split</button><button class="btn sm" style="background:var(--ember);color:#fff;margin-left:auto" onclick="deleteModule()">Delete</button>';
+    else t.innerHTML = '<span>'+(floorOf(effPlot().plan, B.floor||0).mods.length ? 'Tap a room to select it, drag to move, pull the red corner to resize.' : 'Blank '+floorName(B.floor||0).toLowerCase()+'. Pick a room from the palette to start.')+'</span><button class="btn sm soft" onclick="clearRooms()">Clear floor</button>'; }
+  else t.innerHTML = '<span>'+(B.items.length ? 'Tap a token to select it. New items land on the '+floorName(B.floor||0).toLowerCase()+'.' : 'Tap a card below to scan something in.')+'</span>';
+}
+function moveFloor(uid, fl){ pushUndo(); var pos = B.pos[uid] || defaultPos(uid); pos[2] = fl; B.pos[uid] = pos; renderBuild(); }
+function defaultPos(uid){ var items = buildItems(), idx = items.map(function(i){return i.uid;}).indexOf(uid), p = effPlot(), q = placeItems(items, p.w, p.h, 0, p)[idx]; return [ +(q.x/p.w).toFixed(3), +(q.y/p.h).toFixed(3), B.floor||0 ]; }
+
+/* ---------- plan editor (top-down, current floor, rooms as movable modules) ---------- */
+var PAD = 3.2, SNAP = 0.25, PE = {drag:null, moved:false, bound:false};
+function modSVG(m, sel){
+  var s = '<g class="modg" data-id="'+m.id+'" transform="translate('+m.x+' '+m.y+')">';
+  var out = isOutdoor(m.name);
+  s += '<rect class="mod" x="0" y="0" width="'+m.w+'" height="'+m.h+'" rx="'+(out?0.3:0)+'" fill="'+(sel?'#FFF3C9':(out?'#E8F6EF':'#FFFDF8'))+'" fill-opacity=".9" stroke="'+(sel?'#FF6B5B':(out?'#6FD1A8':'#2B2141'))+'" stroke-width="'+(sel?0.16:(out?0.08:MOD_T))+'"'+(out?' stroke-dasharray="0.3 0.2"':'')+'/>';
+  if (!out) (m.doors||[]).forEach(function(d){ var ed = modEdge({x:0,y:0,w:m.w,h:m.h},d.e), L = Math.hypot(ed[1][0]-ed[0][0], ed[1][1]-ed[0][1]), ux=(ed[1][0]-ed[0][0])/L, uz=(ed[1][1]-ed[0][1])/L, n=modInward(d.e), s0=d.s*L-DOOR_W/2, s1=d.s*L+DOOR_W/2; if (s0<0.1||s1>L-0.1) return;
+    s += '<line x1="'+(ed[0][0]+ux*s0)+'" y1="'+(ed[0][1]+uz*s0)+'" x2="'+(ed[0][0]+ux*s1)+'" y2="'+(ed[0][1]+uz*s1)+'" stroke="#FFFDF8" stroke-width="'+(MOD_T*2.2)+'"/>';
+    s += '<path d="M'+(ed[0][0]+ux*s0)+' '+(ed[0][1]+uz*s0)+' A'+DOOR_W+' '+DOOR_W+' 0 0 '+(n[0]*uz-n[1]*ux>0?1:0)+' '+(ed[0][0]+ux*s0+n[0]*DOOR_W)+' '+(ed[0][1]+uz*s0+n[1]*DOOR_W)+'" fill="none" stroke="#B9B4C6" stroke-width="0.05" stroke-dasharray="0.15 0.12"/>'; });
+  s += '<text class="act rm" data-id="'+m.id+'" x="'+(m.w/2)+'" y="'+(m.h/2+0.1)+'" font-size="'+Math.min(0.6, m.w/6)+'" fill="#4A4060" text-anchor="middle">'+m.name+'</text>';
+  s += '<text class="sz" x="'+(m.w/2)+'" y="'+(m.h/2+0.75)+'" font-size="0.4" fill="#9A92B0" text-anchor="middle">'+fmtLen(m.w).replace(' ft','')+' × '+fmtLen(m.h)+'</text>';
+  if (sel) s += '<rect class="rsz" data-id="'+m.id+'" x="'+(m.w-0.5)+'" y="'+(m.h-0.5)+'" width="1" height="1" rx="0.18" fill="#FF6B5B" stroke="#fff" stroke-width="0.08"/>';
+  return s+'</g>';
+}
+function renderPlan(){
+  var p = effPlot(), pl = p.plan, f = Math.min(B.floor||0, pl.levels-1), fl = floorOf(pl, f), W = p.w+2*PAD, H = p.h+2*PAD, s='';
+  s += '<svg viewBox="'+(-PAD)+' '+(-PAD)+' '+W+' '+H+'" id="b-psvg" role="img" aria-label="Floor plan editor">';
+  s += '<rect x="'+(-PAD)+'" y="'+(-PAD)+'" width="'+W+'" height="'+H+'" fill="#fff"/>';
+  s += '<path id="b-outline" d="'+pl.outline.map(function(q,i){ return (i?'L':'M')+q[0]+' '+q[1]; }).join('')+'Z" fill="#F7F7FA" stroke="#2B2141" stroke-width="'+WALL_T+'" stroke-linejoin="miter"/>';
+  fl.mods.forEach(function(m){ s += modSVG(m, B.selRoom===m.id); });
+  pl.outline.forEach(function(q,i){ var r = pl.outline[(i+1)%pl.outline.length], L = Math.hypot(r[0]-q[0], r[1]-q[1]), ux=(r[0]-q[0])/L, uz=(r[1]-q[1])/L;
+    (pl.ext[i]||[]).forEach(function(o){ var s0=o.s*L-o.w/2, s1=o.s*L+o.w/2; s += '<line x1="'+(q[0]+ux*s0)+'" y1="'+(q[1]+uz*s0)+'" x2="'+(q[0]+ux*s1)+'" y2="'+(q[1]+uz*s1)+'" stroke="'+(o.kind==='window'?'#8FC6E8':'#F7F7FA')+'" stroke-width="'+(WALL_T+0.02)+'"/>'; });
+    var cx=p.w/2, cz=p.h/2, nx=-uz, nz=ux, mx=(q[0]+r[0])/2, mz=(q[1]+r[1])/2; if ((cx-mx)*nx+(cz-mz)*nz > 0) { nx=-nx; nz=-nz; }
+    if (L>=2) { var o=1.1; s += '<g class="dimg"><line x1="'+(q[0]+nx*o)+'" y1="'+(q[1]+nz*o)+'" x2="'+(r[0]+nx*o)+'" y2="'+(r[1]+nz*o)+'" stroke="#8A80A3" stroke-width="0.04"/><line x1="'+(q[0]+nx*0.2)+'" y1="'+(q[1]+nz*0.2)+'" x2="'+(q[0]+nx*(o+0.3))+'" y2="'+(q[1]+nz*(o+0.3))+'" stroke="#8A80A3" stroke-width="0.04"/><line x1="'+(r[0]+nx*0.2)+'" y1="'+(r[1]+nz*0.2)+'" x2="'+(r[0]+nx*(o+0.3))+'" y2="'+(r[1]+nz*(o+0.3))+'" stroke="#8A80A3" stroke-width="0.04"/>';
+      s += '<text class="act dim" data-i="'+i+'" x="'+(mx+nx*(o+0.75))+'" y="'+(mz+nz*(o+0.75)+0.22)+'" font-size="0.62" font-weight="600" fill="#2B2141" text-anchor="middle">'+fmtLen(L)+'</text></g>'; }
+  });
+  buildItems().forEach(function(it){ var pos = B.pos[it.uid]; if (!pos || (pos[2]||0)!==f) return; s += '<circle cx="'+(pos[0]*p.w)+'" cy="'+(pos[1]*p.h)+'" r="0.28" fill="#FFC54D" stroke="#2B2141" stroke-width="0.05"/>'; });
+  pl.outline.forEach(function(q,i){ s += '<circle class="hnd" data-i="'+i+'" cx="'+q[0]+'" cy="'+q[1]+'" r="0.42" fill="#fff" stroke="#2B2141" stroke-width="0.08"/>'; });
+  s += '</svg>';
+  el('b-plan').innerHTML = s;
+  if (!PE.bound) bindPlan();
+}
+function renderPalette(){
+  var hh = '<div class="tip" style="margin-bottom:8px">Tap a room to drop it in, then drag it into place.</div>';
+  ROOM_GROUPS.forEach(function(g){ hh += '<div class="grp"><h4>'+g[0]+'</h4><div class="pbtns">'; g[1].forEach(function(n){ var sz = sizeFor(n); hh += '<button class="'+(isOutdoor(n)?'out':'')+'" onclick="addModule(\''+n+'\')">'+n+'<small>'+fmtLen(sz[0]).replace(' ft','')+' × '+fmtLen(sz[1])+'</small></button>'; }); hh += '</div></div>'; });
+  el('b-palette').innerHTML = hh;
+}
+function snapTo(v, targets, tol){ var best=v, bd=tol; targets.forEach(function(t){ var d=Math.abs(t-v); if (d<bd){bd=d;best=t;} }); return +best.toFixed(2); }
+function snapMod(m, fl, p){
+  var others = fl.mods.filter(function(o){ return o.id!==m.id; }), xs=[0,p.w], ys=[0,p.h];
+  others.forEach(function(o){ xs.push(o.x, o.x+o.w); ys.push(o.y, o.y+o.h); });
+  var gx = Math.round(m.x/SNAP)*SNAP, gy = Math.round(m.y/SNAP)*SNAP;
+  var x1 = snapTo(gx, xs, 0.3), x2 = snapTo(gx+m.w, xs, 0.3), y1 = snapTo(gy, ys, 0.3), y2 = snapTo(gy+m.h, ys, 0.3);
+  m.x = (Math.abs(x1-gx) <= Math.abs(x2-(gx+m.w))) ? x1 : +(x2-m.w).toFixed(2);
+  m.y = (Math.abs(y1-gy) <= Math.abs(y2-(gy+m.h))) ? y1 : +(y2-m.h).toFixed(2);
+  var lim = isOutdoor(m.name) ? 12 : 1.0;
+  m.x = Math.max(-lim, Math.min(p.w-m.w+lim, m.x)); m.y = Math.max(-lim, Math.min(p.h-m.h+lim, m.y));
+}
+function overlaps(m, fl, tol){ tol = tol||0.05; return fl.mods.some(function(o){ return o.id!==m.id && m.x < o.x+o.w-tol && m.x+m.w > o.x+tol && m.y < o.y+o.h-tol && m.y+m.h > o.y+tol; }); }
+function fitsInside(m, outline){ var c=[[m.x+0.1,m.y+0.1],[m.x+m.w-0.1,m.y+0.1],[m.x+m.w-0.1,m.y+m.h-0.1],[m.x+0.1,m.y+m.h-0.1],[m.x+m.w/2,m.y+m.h/2]]; return c.every(function(q){ return inRing(q, outline); }); }
+/* first free spot inside the outline, scanning from the top-left; outdoor spaces try just outside the outline first */
+function freeSpot(m, fl, p){
+  var step = 0.5, out = isOutdoor(m.name), best = null;
+  if (out) { var cands=[]; for (var yy=0; yy<=p.h-m.h+0.01; yy+=step) cands.push([p.w+0.5, yy]); for (var xx=0; xx<=p.w-m.w+0.01; xx+=step) cands.push([xx, p.h+0.5]); for (var yy2=0; yy2<=p.h-m.h+0.01; yy2+=step) cands.push([-m.w-0.5, yy2]);
+    for (var ci=0; ci<cands.length; ci++) { var t={id:m.id,name:m.name,x:cands[ci][0],y:cands[ci][1],w:m.w,h:m.h}; if (!inRing([t.x+t.w/2,t.y+t.h/2], p.plan.outline) && !overlaps(t, fl)) { best=t; break; } } }
+  for (var y2=0; y2<=p.h-m.h+0.01 && !best; y2+=step) for (var x2=0; x2<=p.w-m.w+0.01; x2+=step) { var t2={id:m.id,name:m.name,x:x2,y:y2,w:m.w,h:m.h}; if (fitsInside(t2, p.plan.outline) && !overlaps(t2, fl)) { best=t2; break; } }
+  if (best) { m.x=+best.x.toFixed(2); m.y=+best.y.toFixed(2); } else { m.x=+(p.w/2-m.w/2).toFixed(2); m.y=+(p.h/2-m.h/2).toFixed(2); }
+}
+function bindPlan(){
+  var box = el('b-plan'); PE.bound = true;
+  function svg(){ return el('b-psvg'); }
+  function pt(e){ var sv = svg(), m = sv && sv.getScreenCTM(); if (!m) return {x:0,y:0}; var q = sv.createSVGPoint(); q.x=e.clientX; q.y=e.clientY; var r = q.matrixTransform(m.inverse()); return {x:r.x, y:r.y}; }
+  function modAt(x,y,fl){ var hits = fl.mods.filter(function(m){ return x>=m.x-0.25&&x<=m.x+m.w+0.25&&y>=m.y-0.25&&y<=m.y+m.h+0.25; }); return hits[hits.length-1] || null; }
+  function grp(id){ return box.querySelector('.modg[data-id="'+id+'"]'); }
+  box.addEventListener('pointerdown', function(e){
+    if (!B.edit) return;
+    var t = e.target, q = pt(e), p = effPlot(), fl = floorOf(p.plan, B.floor||0); PE.moved = false; PE.drag = null;
+    if (t.classList && (t.classList.contains('dim') || t.classList.contains('rm'))) return;
+    if (t.classList && t.classList.contains('hnd')) PE.drag = {kind:'corner', i:+t.getAttribute('data-i')};
+    else if (t.classList && t.classList.contains('rsz')) { var m = fl.mods.filter(function(m){ return m.id===t.getAttribute('data-id'); })[0]; PE.drag = {kind:'resize', m:m, w0:m.w, h0:m.h}; }
+    else { var m2 = modAt(q.x, q.y, fl); PE.drag = m2 ? {kind:'mod', m:m2, x0:m2.x, y0:m2.y} : {kind:'tap'}; }
+    PE.drag.sx=q.x; PE.drag.sy=q.y; PE.drag.snap = snapB();
+    if (PE.drag.kind==='mod') { var g = grp(PE.drag.m.id); if (g) { g.setAttribute('class','modg drag'); svg().appendChild(g); } }
+    box.setPointerCapture && box.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  box.addEventListener('pointermove', function(e){
+    var d = PE.drag; if (!d) return; var q = pt(e), p = effPlot(), pl = p.plan, fl = floorOf(pl, B.floor||0);
+    if (Math.hypot(q.x-d.sx, q.y-d.sy) > 0.12) PE.moved = true;
+    if (!PE.moved) return;
+    if (d.kind==='corner') { pl.outline[d.i] = [ +q.x.toFixed(1), +q.y.toFixed(1) ]; var path = el('b-outline'); if (path) path.setAttribute('d', pl.outline.map(function(v,i){ return (i?'L':'M')+v[0]+' '+v[1]; }).join('')+'Z'); var h = box.querySelector('.hnd[data-i="'+d.i+'"]'); if (h) { h.setAttribute('cx', q.x.toFixed(1)); h.setAttribute('cy', q.y.toFixed(1)); } }
+    else if (d.kind==='mod') { d.m.x = d.x0 + (q.x-d.sx); d.m.y = d.y0 + (q.y-d.sy); snapMod(d.m, fl, p); var g = grp(d.m.id); if (g) g.setAttribute('transform', 'translate('+d.m.x+' '+d.m.y+')'); }
+    else if (d.kind==='resize') { var m = d.m, xs=[p.w], ys=[p.h]; fl.mods.forEach(function(o){ if (o.id!==m.id) { xs.push(o.x, o.x+o.w); ys.push(o.y, o.y+o.h); } });
+      m.w = Math.max(1.2, +(snapTo(m.x+Math.round((d.w0+(q.x-d.sx))/SNAP)*SNAP, xs, 0.3)-m.x).toFixed(2)); m.h = Math.max(1.2, +(snapTo(m.y+Math.round((d.h0+(q.y-d.sy))/SNAP)*SNAP, ys, 0.3)-m.y).toFixed(2));
+      var g2 = grp(m.id); if (g2) { var r = g2.querySelector('rect.mod'); r.setAttribute('width', m.w); r.setAttribute('height', m.h); var hz = g2.querySelector('.rsz'); if (hz) { hz.setAttribute('x', m.w-0.5); hz.setAttribute('y', m.h-0.5); } var tx = g2.querySelector('.rm'); tx.setAttribute('x', m.w/2); tx.setAttribute('y', m.h/2+0.1); var sz = g2.querySelector('.sz'); sz.setAttribute('x', m.w/2); sz.setAttribute('y', m.h/2+0.75); sz.textContent = fmtLen(m.w).replace(' ft','')+' × '+fmtLen(m.h); } }
+  });
+  function up(e){
+    var d = PE.drag; if (!d) return; PE.drag = null;
+    if (PE.moved && d.snap && d.kind!=='tap') { UNDO.stack.push(d.snap); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; }
+    var q = pt(e), p = effPlot(), pl = p.plan, f = Math.min(B.floor||0, pl.levels-1), fl = floorOf(pl, f);
+    if (d.kind==='corner') { if (PE.moved) { pl.outline = normalizeOutline(pl.outline); if (T) T.framed=false; } renderBuild(); return; }
+    if (d.kind==='resize') { renderBuild(); return; }
+    if (d.kind==='mod') {
+      if (PE.moved) { B.selRoom = d.m.id; renderBuild(); return; }
+      var m = d.m, best=null, bd=0.35;
+      if (!isOutdoor(m.name)) for (var ei=0;ei<4;ei++){ var ed = modEdge(m,ei), dd = distToRing([q.x,q.y], [ed[0], ed[1]]); if (dd<bd){bd=dd;best=ei;} }
+      if (best!==null && B.selRoom===m.id) { var ed2 = modEdge(m,best), L = Math.hypot(ed2[1][0]-ed2[0][0], ed2[1][1]-ed2[0][1]), t = ((q.x-ed2[0][0])*(ed2[1][0]-ed2[0][0])+(q.y-ed2[0][1])*(ed2[1][1]-ed2[0][1]))/(L*L);
+        if (t>0.05 && t<0.95) { pushUndo(); m.doors = m.doors||[]; var hit = m.doors.filter(function(x){ return x.e===best && Math.abs(x.s-t)*L < 1.0; })[0]; if (hit) m.doors.splice(m.doors.indexOf(hit),1); else m.doors.push({e:best, s:+t.toFixed(3)}); renderBuild(); return; } }
+      B.selRoom = (B.selRoom===m.id) ? null : m.id; renderBuild(); return;
+    }
+    if (d.kind==='tap' && !PE.moved) { if (!exteriorTap(q.x, q.y, p)) { B.selRoom=null; renderBuild(); } }
+  }
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('click', function(e){ var t = e.target; if (!B.edit || !t.classList || PE.moved) return;
+    if (t.classList.contains('dim')) editLength(+t.getAttribute('data-i'));
+    else if (t.classList.contains('rm')) { B.selRoom = t.getAttribute('data-id'); openRename(B.selRoom); }
+  });
+}
+/* tap on the exterior wall: cycle door → window → none at that spot */
+function exteriorTap(x, y, p){
+  var pl = p.plan;
+  for (var i=0;i<pl.outline.length;i++){ var a=pl.outline[i], b=pl.outline[(i+1)%pl.outline.length], L=Math.hypot(b[0]-a[0], b[1]-a[1]), t=((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/(L*L);
+    if (t>0.02 && t<0.98 && Math.hypot(a[0]+t*(b[0]-a[0])-x, a[1]+t*(b[1]-a[1])-y) < 0.5) {
+      pushUndo(); var ops = pl.ext[i] || (pl.ext[i]=[]), hit = ops.filter(function(o){ return Math.abs(o.s-t)*L < 1.0; })[0];
+      if (!hit) ops.push({s:+t.toFixed(3), w:DOOR_W, kind:'door'}); else if (hit.kind==='door') { hit.kind='window'; hit.w=1.5; } else ops.splice(ops.indexOf(hit),1);
+      renderBuild(); return true;
+    } }
+  return false;
+}
+function addModule(name, x, y){
+  var p = effPlot(), pl = p.plan, f = Math.min(B.floor||0, pl.levels-1), fl = floorOf(pl, f), sz = sizeFor(name), taken = fl.mods.filter(function(m){ return m.name===name || m.name.indexOf(name+' ')===0; }).length;
+  var m = {id:newId(), name: taken ? name+' '+(taken+1) : name, w:sz[0], h:sz[1], x:0, y:0};
+  if (typeof x === 'number') { m.x=+(x-sz[0]/2).toFixed(2); m.y=+(y-sz[1]/2).toFixed(2); snapMod(m, fl, p); } else freeSpot(m, fl, p);
+  pushUndo(); m.doors = isOutdoor(name) ? [] : defaultDoor(m, pl.outline); fl.mods.push(m); B.selRoom = m.id; B.edit = true; B.view = 'stage'; closeSheet(); renderBuild();
+}
+function blankLot(){
+  var wft = parseFloat(el('lot-w').value)||40, dft = parseFloat(el('lot-d').value)||30, w = +(wft/3.28084).toFixed(2), h = +(dft/3.28084).toFixed(2);
+  pushUndo(); B.plot = {label:'Blank lot', pts:[[0,0],[w,0],[w,h],[0,h]], w:w, h:h, sqft:Math.round(wft*dft/10)*10, levels:1, hood:[], generic:true, blank:true};
+  B.wiz = {levels:1}; makePlan(); B.pos = {}; B.started = true; B.edit = true; B.selRoom = null; if (T) T.framed=false; renderBuild();
+  setInfo('Blank lot, '+Math.round(wft)+' × '+Math.round(dft)+' ft. Drag the corners or tap a length to reshape it. Pick rooms from the palette.');
+}
+function clearRooms(){ var fl = floorOf(effPlot().plan, B.floor||0); if (!fl.mods.length || confirm('Remove every room on this floor?')) { pushUndo(); fl.mods = []; B.selRoom = null; renderBuild(); } }
+function selMod(){ var p = effPlot(), fl = floorOf(p.plan, B.floor||0); return fl.mods.filter(function(m){ return m.id===B.selRoom; })[0] || null; }
+function deleteModule(){ var m = selMod(); if (!m) return; pushUndo(); var fl = floorOf(effPlot().plan, B.floor||0); fl.mods.splice(fl.mods.indexOf(m),1); B.selRoom=null; renderBuild(); }
+function rotateModule(){ var m = selMod(); if (!m) return; pushUndo(); var cx=m.x+m.w/2, cy=m.y+m.h/2, t=m.w; m.w=m.h; m.h=t; m.x=+(cx-m.w/2).toFixed(2); m.y=+(cy-m.h/2).toFixed(2); m.doors=(m.doors||[]).map(function(d){ return {e:(d.e+1)%4, s:d.s}; }); renderBuild(); }
+function splitModule(){ var m = selMod(); if (!m) return; pushUndo(); var p = effPlot(), fl = floorOf(p.plan, B.floor||0), n = {id:newId(), name:'Room', doors:[]};
+  if (m.w >= m.h) { if (m.w < 3) return; m.w = +(m.w/2).toFixed(2); n.x=+(m.x+m.w).toFixed(2); n.y=m.y; n.w=m.w; n.h=m.h; } else { if (m.h < 3) return; m.h = +(m.h/2).toFixed(2); n.x=m.x; n.y=+(m.y+m.h).toFixed(2); n.w=m.w; n.h=m.h; }
+  var used = fl.mods.map(function(x){return x.name;}); n.name = ROOM_NAMES.filter(function(x){ return used.indexOf(x)<0; })[0] || 'Room'; n.doors = defaultDoor(n, p.plan.outline); fl.mods.push(n); B.selRoom = n.id; renderBuild(); }
+function editLength(i){
+  var p = effPlot(), pl = p.plan, a = pl.outline[i], b = pl.outline[(i+1)%pl.outline.length], L = Math.hypot(b[0]-a[0], b[1]-a[1]);
+  var v = prompt('Length of this wall (feet, or metres with "m")', fmtLen(L).replace(' ft','')); if (v===null) return;
+  var m = parseLen(v); if (!m || m<0.5 || m>200) { setInfo('Could not read that length. Try 24, 24 ft, or 7.3 m.', true); return; }
+  pushUndo(); var ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L, dl = m-L, pb = b[0]*ux+b[1]*uz;
+  pl.outline = pl.outline.map(function(q,k){ if (k===i) return q; var pr = q[0]*ux+q[1]*uz; return pr >= pb-0.05 ? [ +(q[0]+ux*dl).toFixed(2), +(q[1]+uz*dl).toFixed(2) ] : q; });
+  pl.outline = normalizeOutline(pl.outline); if (T) T.framed=false; renderBuild();
+}
+function openRename(id){
+  var p = effPlot(), fl = floorOf(p.plan, B.floor||0), r = fl.mods.filter(function(m){ return m.id===id; })[0]; if (!r) return;
+  var hh = '<h2>Name this room</h2><div class="sub">Garage, Kitchen, and Laundry decide where scanned items land.</div><div class="pick">';
+  ROOM_NAMES.forEach(function(n){ hh += '<button class="'+(r.name===n?'on':'')+'" onclick="setRoomName(\''+id+'\',\''+n+'\')">'+n+'</button>'; });
+  hh += '</div><div class="scanrow"><input id="rn" placeholder="Or type a name" maxlength="18"><button class="btn sun sm" onclick="setRoomName(\''+id+'\',el(\'rn\').value)">Save</button></div><div class="row"><button class="btn soft" onclick="closeSheet()">Cancel</button></div>';
+  openSheet(hh);
+}
+function setRoomName(id, name){ name = (name||'').trim(); if (!name) return; pushUndo(); var fl = floorOf(B.plan, B.floor||0), m = fl.mods.filter(function(m){ return m.id===id; })[0]; if (m) m.name = name; closeSheet(); renderBuild(); }
+
+function applyWizard(){ makePlan(); B.pos = {}; B.sel = null; B.selRoom = null; B.floor = 0; if (T) T.framed = false; renderBuild(); }
+
+/* ---------- import specs from Excel / CSV / Word ---------- */
+/* Recognised tables (headers are matched loosely, any order):
+   Building: key | value          e.g. address, floors, service (amps or kW), solar (kW), battery
+   Rooms:    name | floor | width | depth | x | y      (feet unless the header says m)
+   Appliances: name or code | room | floor | watts (or kW / BTU) | fuel | kind | qty
+   Word files: the same tables, or plain lines like "Kitchen 14 x 12" and "Kettle 1500 W". */
+var LIBS = {xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', mammoth:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'};
+function loadLib(name){ return new Promise(function(res, rej){ if ((name==='xlsx' && window.XLSX) || (name==='mammoth' && window.mammoth)) return res(); var sc = document.createElement('script'); sc.src = LIBS[name]; sc.onload = function(){ res(); }; sc.onerror = function(){ rej(new Error('Could not load the '+(name==='xlsx'?'spreadsheet':'Word')+' reader. Check the connection and try again.')); }; document.head.appendChild(sc); }); }
+var IMPORT = {pending:null};
+function importFile(file){
+  var ext = (file.name.split('.').pop()||'').toLowerCase();
+  setInfo('Reading '+file.name+'…');
+  var job;
+  if (ext==='docx') job = loadLib('mammoth').then(function(){ return file.arrayBuffer(); }).then(function(buf){ return mammoth.convertToHtml({arrayBuffer:buf}); }).then(function(r){ return tablesFromHtml(r.value); });
+  else if (ext==='csv' || ext==='txt') job = file.text().then(function(t){ return [{name:'sheet', rows: parseCSV(t)}]; });
+  else job = loadLib('xlsx').then(function(){ return file.arrayBuffer(); }).then(function(buf){ var wb = XLSX.read(buf, {type:'array'}); return wb.SheetNames.map(function(n){ return {name:n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, defval:''})}; }); });
+  job.then(function(tables){ var parsed = interpretTables(tables); if (!parsed.rooms.length && !parsed.items.length && !Object.keys(parsed.building).length) throw new Error('No rooms, appliances, or building facts found. Download the template to see the columns.'); IMPORT.pending = parsed; previewImport(parsed, file.name); setInfo('Read '+file.name+'.'); })
+  .catch(function(e){ setInfo(e.message||'Could not read that file.', true); });
+}
+function parseCSV(t){ return t.split(/\r?\n/).filter(function(l){ return l.trim(); }).map(function(l){ var out=[], cur='', q=false; for (var i=0;i<l.length;i++){ var c=l[i]; if (c==='"') { if (q && l[i+1]==='"') { cur+='"'; i++; } else q=!q; } else if (c===',' && !q) { out.push(cur); cur=''; } else cur+=c; } out.push(cur); return out.map(function(v){ return v.trim(); }); }); }
+function tablesFromHtml(html){
+  var doc = new DOMParser().parseFromString(html, 'text/html'), tables = [];
+  doc.querySelectorAll('table').forEach(function(t, i){ var rows = []; t.querySelectorAll('tr').forEach(function(tr){ rows.push(Array.prototype.map.call(tr.querySelectorAll('td,th'), function(c){ return c.textContent.trim(); })); }); tables.push({name:'table'+(i+1), rows:rows}); });
+  var lines = []; doc.querySelectorAll('p,li').forEach(function(p){ var t = p.textContent.trim(); if (t) lines.push(t); });
+  if (lines.length) tables.push({name:'lines', lines:lines});
+  return tables;
+}
+function hnorm(h){ return String(h||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function findCol(headers, names){ for (var i=0;i<headers.length;i++){ var h = hnorm(headers[i]); for (var j=0;j<names.length;j++){ if (h===names[j] || h.indexOf(names[j])===0 || h.split(' ').indexOf(names[j])>=0) return i; } } return -1; }
+function numOf(v){ if (typeof v==='number') return v; var m = String(v||'').replace(/,/g,'').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; }
+function lenOf(v, header){ if (v===''||v==null) return NaN; var s = String(v); var metric = /(^|[^a-z])m\b|metre|meter/.test(hnorm(header)) && !/ft|feet|foot/.test(hnorm(header)); if (/m\b/.test(s) && !/ft|'/.test(s)) metric = true; var n = parseLen(s); if (n==null) return NaN; if (typeof v==='number' || !/m\b|ft|'|"/.test(s)) n = metric ? numOf(s) : numOf(s)/3.28084; return n; }
+function interpretTables(tables){
+  var out = {building:{}, rooms:[], items:[], unknown:[]};
+  tables.forEach(function(t){
+    if (t.lines) { t.lines.forEach(function(l){ var r = l.match(/^([A-Za-z][A-Za-z \-\/]{1,30}?)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:ft|')?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(ft|m|')?/i); if (r) { var mt = r[4]==='m'; out.rooms.push({name:r[1].trim(), w: mt?+r[2]:+r[2]/3.28084, h: mt?+r[3]:+r[3]/3.28084, floor:0}); return; } var a = l.match(/^([A-Za-z][^\d]{1,40}?)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(kw|w|watts|btu)/i); if (a) { var u=a[3].toLowerCase(), n=+a[2]; out.items.push({name:a[1].trim(), w: u==='kw'?n*1000:(u==='btu'?0:n), btu: u==='btu'?n:0, fuel: u==='btu'?'g':'e', qty:1}); } }); return; }
+    var rows = (t.rows||[]).filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); }); if (rows.length<1) return;
+    var H = rows[0], hn = H.map(hnorm);
+    var cName = findCol(H, ['name','room','appliance','item','device','description']), cCode = findCol(H, ['code','bar code','barcode','sku']), cFloor = findCol(H, ['floor','level','storey','story']);
+    var cW = findCol(H, ['width','wide','w ft','w m']), cD = findCol(H, ['depth','length','deep','long','d ft','d m']), cX = findCol(H, ['x']), cY = findCol(H, ['y']);
+    var cWatt = findCol(H, ['watts','watt','power','w','kw','load']), cBtu = findCol(H, ['btu']), cFuel = findCol(H, ['fuel','energy','type']), cKind = findCol(H, ['kind','flex','priority']), cRoom = findCol(H, ['room','location','space']), cQty = findCol(H, ['qty','quantity','count','number']);
+    var isKV = rows.length>1 && H.length>=2 && rows.filter(function(r){ return /address|floor|service|amp|solar|battery|width|depth|stor/i.test(String(r[0])); }).length >= 1 && cName<0;
+    if (isKV || (H.length===2 && hn[0]==='key')) { rows.forEach(function(r){ var k = hnorm(r[0]), v = r[1]; if (/address/.test(k)) out.building.addr = String(v).trim(); else if (/solar|pv/.test(k)) out.building.solar = numOf(v); else if (/batter/.test(k)) out.building.battery = numOf(v); else if (/floor|stor|level/.test(k)) out.building.levels = numOf(v); else if (/amp/.test(k)) out.building.amps = numOf(v); else if (/service|panel|kw/.test(k)) { var n = numOf(v); if (/amp|a$/.test(String(v).toLowerCase()) || n>60) out.building.amps = n; else out.building.kw = n; } else if (/width/.test(k)) out.building.w = +lenOf(v, r[0]).toFixed(2); else if (/depth|length/.test(k)) out.building.h = +lenOf(v, r[0]).toFixed(2); }); return; }
+    if (cName>=0 && cW>=0 && cD>=0) { rows.slice(1).forEach(function(r){ var w = lenOf(r[cW], H[cW]), h = lenOf(r[cD], H[cD]); if (!r[cName] || isNaN(w) || isNaN(h)) return; out.rooms.push({name:String(r[cName]).trim(), w:+w.toFixed(2), h:+h.toFixed(2), floor: cFloor>=0 ? Math.max(0, (numOf(r[cFloor])||1)-1) : 0, x: cX>=0 ? lenOf(r[cX], H[cX]) : NaN, y: cY>=0 ? lenOf(r[cY], H[cY]) : NaN}); }); return; }
+    if ((cName>=0 || cCode>=0) && (cWatt>=0 || cBtu>=0 || cCode>=0)) { rows.slice(1).forEach(function(r){ var nm = cName>=0 ? String(r[cName]).trim() : '', code = cCode>=0 ? String(r[cCode]).replace(/\D/g,'') : ''; if (!nm && !code) return; var wv = cWatt>=0 ? r[cWatt] : '', wn = numOf(wv); if (!isNaN(wn) && /kw/.test(hnorm(H[cWatt])+' '+String(wv).toLowerCase())) wn *= 1000; var btu = cBtu>=0 ? numOf(r[cBtu]) : NaN; var fuelStr = cFuel>=0 ? String(r[cFuel]).toLowerCase().trim() : '', fuel = /gas|g$/.test(fuelStr) ? 'g' : (!isNaN(btu) && btu>0 ? 'g' : 'e'), fuelGiven = !!fuelStr || (!isNaN(btu) && btu>0);
+      out.items.push({name:nm, code:code, w: isNaN(wn)?null:wn, btu: isNaN(btu)?0:btu, fuel:fuel, fuelGiven:fuelGiven, kind: cKind>=0 ? String(r[cKind]).toLowerCase() : '', room: cRoom>=0 ? String(r[cRoom]).trim() : '', floor: cFloor>=0 ? Math.max(0,(numOf(r[cFloor])||1)-1) : 0, qty: cQty>=0 ? Math.max(1, numOf(r[cQty])||1) : 1}); }); return; }
+  });
+  return out;
+}
+/* match an imported appliance to the catalog by code, then by name; otherwise make a custom entry if it has watts */
+function matchCatalog(it){
+  if (it.code) { var c = catItem(it.code); if (c) return c; }
+  var n = hnorm(it.name), cands=[], fuelKnown = it.fuelGiven;
+  CATALOG.forEach(function(c){ var cn = hnorm(c.name), sc = 0; if (cn===n) sc=10; else if (n && (cn.indexOf(n)>=0 || n.indexOf(cn)>=0)) sc=6; else { var a=n.split(' '), b=cn.split(' '); a.forEach(function(w){ if (w.length>=2 && b.indexOf(w)>=0) sc+=2; }); } if (fuelKnown && c.fuel!==it.fuel) sc -= 3; if (sc>=4) cands.push({c:c, sc:sc, dw: it.w==null ? 0 : Math.abs((c.w||0)-it.w)}); });
+  cands.sort(function(x,y){ return y.sc-x.sc || x.dw-y.dw; });
+  var best = cands.length ? cands[0].c : null;
+  if (best && (it.w==null || Math.abs((best.w||0)-it.w) < Math.max(400, it.w*0.5) || (best.fuel==='g' && it.fuel==='g'))) return best;
+  return null;
+}
+function matchItem(it){
+  var found = matchCatalog(it); if (found) return found;
+  if (it.w==null && !it.btu) return null;
+  var nl = hnorm(it.name), kind = /shift/.test(it.kind) ? 'shift' : (/flex/.test(it.kind) ? 'flex' : (/firm/.test(it.kind) ? 'firm' : (/wash|dryer|dish|ev|charg|pool|pump|water heater/.test(nl) ? 'shift' : (/ac|air|heat|hvac|furnace|cool/.test(nl) ? 'flex' : 'firm'))));
+  var cat = /ev|charger|vehicle|tesla/.test(nl) ? 'ev' : (/water heater|furnace|hvac|central|pool|light|lamp|well|septic|sump/.test(nl) ? 'fix' : 'app');
+  var req = kind==='shift' ? [{at:h(10),dur:60,win:480}] : (kind==='flex' ? [{at:h(13),dur:360,win:120}] : [{at:h(18),dur:60}]);
+  var code = '9'+String(1000+CATALOG.length).slice(-4), ent = {code:code, cat:cat, id:'c'+code, name: it.name || 'Item '+code, icon: cat==='ev'?'i-ev':(cat==='fix'?'i-homes':'i-tv'), fuel: it.fuel, w: it.w||0, btu: it.btu||0, kind:kind, req:req, note:'Imported from a spec sheet. '+(it.fuel==='g'?(it.btu/1000).toFixed(0)+'k BTU/h gas.':fmtW(it.w||0,'W')+'.'), custom:true};
+  CATALOG.push(ent); B.custom = (B.custom||[]).concat([ent]); return ent;
+}
+if (B.custom) B.custom.forEach(function(c){ if (!catItem(c.code)) CATALOG.push(c); });
+function previewImport(pr, fname){
+  var hh = '<h2>Import from '+fname+'</h2><div class="sub">Nothing changes until you tap Apply. Undo works after.</div><div class="imp">';
+  var bk = Object.keys(pr.building), BL = {addr:'address', levels:'floors', amps:'service A', kw:'service kW', solar:'solar kW', battery:'battery kWh', w:'width', h:'depth'};
+  if (bk.length) hh += '<div><b>Building</b><small>'+bk.map(function(k){ var v = pr.building[k]; if (k==='w'||k==='h') v = fmtLen(v); return (BL[k]||k)+': '+v; }).join(' · ')+'</small></div>';
+  if (pr.rooms.length) hh += '<div><b>'+pr.rooms.length+' rooms</b><small>'+pr.rooms.slice(0,8).map(function(r){ return r.name+' '+fmtLen(r.w).replace(' ft','')+'×'+fmtLen(r.h)+(r.floor?' (floor '+(r.floor+1)+')':''); }).join(', ')+(pr.rooms.length>8?'…':'')+'</small></div>';
+  if (pr.items.length) { var matched=0, custom=0, none=[]; pr.items.forEach(function(it){ var c = matchCatalog(it); if (c) matched++; else if (it.w!=null || it.btu) custom++; else none.push(it.name||it.code); });
+    hh += '<div><b>'+pr.items.length+' appliances</b><small>'+matched+' matched the catalog'+(custom?', '+custom+' new from their watts':'')+'</small></div>';
+    if (none.length) hh += '<div class="warn"><b>Skipped, no watts given</b><small>'+none.join(', ')+'</small></div>'; }
+  hh += '</div><div class="row"><button class="btn soft" onclick="closeSheet()">Cancel</button><button class="btn sun" onclick="applyImport()">Apply</button></div>';
+  openSheet(hh, true);
+}
+function applyImport(){
+  var pr = IMPORT.pending; if (!pr) return; closeSheet(); pushUndo();
+  var bd = pr.building;
+  if (bd.addr) B.addr = bd.addr;
+  if (!B.started) { var area = pr.rooms.reduce(function(s,r){ return s + r.w*r.h; }, 0), side = Math.max(12.2, Math.sqrt(area*1.35)); var w = bd.w>0 ? bd.w : +side.toFixed(2), hh = bd.h>0 ? bd.h : +(side*0.75).toFixed(2); B.plot = {label:'Imported lot', pts:[[0,0],[w,0],[w,hh],[0,hh]], w:w, h:hh, sqft:Math.round(w*hh*10.7639/10)*10, levels:1, hood:[], generic:true, blank:true}; B.wiz = {levels:1}; makePlan(); B.pos = {}; B.started = true; }
+  var p = effPlot(), pl = p.plan;
+  var lv = bd.levels || Math.max.apply(null, [1].concat(pr.rooms.map(function(r){ return r.floor+1; }), pr.items.map(function(i){ return i.floor+1; })));
+  if (lv > pl.levels) { while (pl.floors.length < lv) pl.floors.push({mods:[]}); pl.levels = lv; }
+  if (bd.amps) B.cap = Math.round(bd.amps*240/1000)*1000; else if (bd.kw) B.cap = Math.round(bd.kw)*1000;
+  if (bd.solar!=null) B.pv = bd.solar>=4 ? 2 : (bd.solar>0 ? 1 : 0); if (bd.battery>0) B.pv = 2;
+  pr.rooms.forEach(function(r){ var fl = floorOf(pl, Math.min(r.floor, pl.levels-1)), m = {id:newId(), name:r.name, w:r.w, h:r.h, x:0, y:0}; if (!isNaN(r.x) && !isNaN(r.y)) { m.x=+r.x.toFixed(2); m.y=+r.y.toFixed(2); } else freeSpot(m, fl, p); m.doors = isOutdoor(r.name) ? [] : defaultDoor(m, pl.outline); fl.mods.push(m); });
+  var added=0;
+  pr.items.forEach(function(it){ var c = matchItem(it); if (!c) return; for (var q=0;q<it.qty;q++){ var n = B.items.filter(function(x){ return x.code===c.code; }).length, uid = c.code+'_'+(n+1); B.items.push({code:c.code, uid:uid}); added++;
+    var fl = Math.min(it.floor||0, pl.levels-1), rm = it.room ? floorOf(pl, fl).mods.filter(function(m){ return hnorm(m.name)===hnorm(it.room) || hnorm(m.name).indexOf(hnorm(it.room))===0; })[0] : null;
+    if (rm) B.pos[uid] = [ +((rm.x+rm.w/2+(q-(it.qty-1)/2)*0.8)/p.w).toFixed(3), +((rm.y+rm.h/2)/p.h).toFixed(3), fl ]; else if (fl) B.pos[uid] = defaultPos(uid).slice(0,2).concat([fl]); } });
+  IMPORT.pending = null; B.edit = pr.rooms.length>0; B.selRoom = null; B.sel = null; if (T) T.framed=false; renderBuild();
+  setInfo('Imported '+pr.rooms.length+' rooms and '+added+' appliances.'+(bd.amps?' Service set to '+fmtW(B.cap,'kW')+' from '+bd.amps+' A.':''));
+}
+function downloadTemplate(){
+  loadLib('xlsx').then(function(){
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['key','value'],['address','123 Sample St, Anytown'],['floors',2],['service (amps)',200],['solar (kW)',0],['battery (kWh)',0],['width (ft)',42],['depth (ft)',30]]), 'Building');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['name','floor','width (ft)','depth (ft)'],['Living',1,17,15],['Kitchen',1,14,12],['Garage',1,20,20],['Laundry',1,8,7],['Bath',1,8,7],['Bedroom',2,12,12],['Bedroom 2',2,11,11],['Bath 2',2,8,6]]), 'Rooms');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['name','code','room','floor','watts','fuel','kind','qty'],['Fridge','10001','Kitchen',1,'','electric','',1],['Kettle','10002','Kitchen',1,'','electric','',1],['Electric range','10014','Kitchen',1,'','electric','',1],['EV, Level 2 charger','20002','Garage',1,'','electric','',1],['Gas water heater','30004','Laundry',1,'','gas','',1],['Central AC','30005','',1,'','electric','',1],['Heat pump water heater','','Laundry',1,500,'electric','shift',1],['Sump pump','','Garage',1,800,'electric','firm',1]]), 'Appliances');
+    XLSX.writeFile(wb, 'headroom-spec-template.xlsx');
+  }).catch(function(e){ setInfo(e.message, true); });
+}
+function bindDrop(){
+  var z = el('b-drop'), scr = el('s-build');
+  ['dragenter','dragover'].forEach(function(ev){ scr.addEventListener(ev, function(e){ if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types,'Files')>=0) { e.preventDefault(); z.className='drop over'; } }); });
+  ['dragleave','drop'].forEach(function(ev){ scr.addEventListener(ev, function(e){ if (ev==='drop' || e.target===scr) z.className='drop'; }); });
+  scr.addEventListener('drop', function(e){ if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) { e.preventDefault(); importFile(e.dataTransfer.files[0]); } });
+}
+bindDrop();
+
+/* ---------- 3D stage (Three.js from CDN; falls back to the SVG canvas offline) ---------- */
+var T = null, FLOOR_H = 3.2;
+function has3D(){ if (!window.THREE) return false; try { var c=document.createElement('canvas'); return !!(c.getContext('webgl')||c.getContext('experimental-webgl')); } catch(e){ return false; } }
+function init3D(){
+  var box = el('b-3d'); box.innerHTML='';
+  T = { renderer: new THREE.WebGLRenderer({antialias:true, alpha:true}), scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(26, 1, 0.5, 4000), world:null, toks:[], orbit:{theta:0.8, phi:1.0, r:40, c:new THREE.Vector3()}, drag:null, pts:{}, ray:new THREE.Raycaster(), running:false };
+  T.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); box.appendChild(T.renderer.domElement);
+  T.scene.background = new THREE.Color('#FFFFFF'); T.scene.fog = new THREE.Fog('#FFFFFF', 260, 700);
+  T.scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d3e6, 0.85));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-40, 120, 70); T.scene.add(sun);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshBasicMaterial({color:'#FFFFFF'})); ground.rotation.x = -Math.PI/2; ground.position.y = -0.02; T.scene.add(ground);
+  var grid = new THREE.GridHelper(900, 90, 0xEDEBF3, 0xF3F1F8); grid.position.y = 0; T.scene.add(grid);
+  T.world = new THREE.Group(); T.scene.add(T.world);
+  bind3D(box); window.addEventListener('resize', size3D);
+}
+function size3D(){ if (!T) return; var box = el('b-3d'), w = box.clientWidth||300, h = box.clientHeight||300; T.renderer.setSize(w, h, false); T.camera.aspect = w/h; T.camera.updateProjectionMatrix(); dirty3D(); }
+function shapeOf(pts){ var sh = new THREE.Shape(); pts.forEach(function(q,i){ if (i) sh.lineTo(q[0], -q[1]); else sh.moveTo(q[0], -q[1]); }); return sh; }
+function extrude(pts, depth){ var g = new THREE.ExtrudeGeometry(shapeOf(pts), {depth:depth, bevelEnabled:false}); g.rotateX(-Math.PI/2); return g; }
+function label3D(text, opts){
+  opts = opts||{}; var c = document.createElement('canvas'), fs = 30, ctx = c.getContext('2d'); ctx.font = '600 '+fs+'px "Segoe UI", system-ui, sans-serif';
+  var tw = ctx.measureText(text).width + 24; c.width = Math.ceil(tw); c.height = fs+18; ctx = c.getContext('2d');
+  ctx.font = '600 '+fs+'px "Segoe UI", system-ui, sans-serif'; ctx.fillStyle = opts.bg||'rgba(255,255,255,.92)'; roundRect(ctx, 0, 0, c.width, c.height, 12); ctx.fill();
+  ctx.fillStyle = opts.fg||'#2B2141'; ctx.textBaseline = 'middle'; ctx.fillText(text, 12, c.height/2+1);
+  var tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter; var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
+  var sc = opts.scale||0.055; sp.scale.set(c.width*sc, c.height*sc, 1); sp.renderOrder = 10; return sp;
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+var WALL_T = 0.25, WALL_H = 2.8, SLAB_T = 0.3, DOOR_W = 0.95, DOOR_H = 2.1;
+var MAT = null;
+function mats(){ if (MAT) return MAT; return (MAT = {
+  wall: new THREE.MeshLambertMaterial({color:'#F7F7FA'}), wallEdge: new THREE.LineBasicMaterial({color:0x3B3550}),
+  slab: new THREE.MeshLambertMaterial({color:'#E9E8EF'}), ghost: new THREE.LineBasicMaterial({color:0xC9C4D8}),
+  glass: new THREE.MeshLambertMaterial({color:'#8FC6E8', transparent:true, opacity:0.45}), dim: new THREE.LineBasicMaterial({color:0x6A5F80}),
+  shadow: new THREE.MeshBasicMaterial({color:'#E4E3EA'}), nb: new THREE.MeshLambertMaterial({color:'#F3F2F7'}), nbEdge: new THREE.LineBasicMaterial({color:0xD6D1E2}),
+  pv: new THREE.MeshLambertMaterial({color:'#2B5D8C'}), stalk: new THREE.MeshBasicMaterial({color:0x2B2141}), ring: new THREE.MeshBasicMaterial({color:0xFF6B5B})
+}); }
+function boxWall(w, cx, y0, cz, len, hgt, thick, ang, m){
+  var g = new THREE.BoxGeometry(len, hgt, thick), mesh = new THREE.Mesh(g, m||mats().wall);
+  mesh.position.set(cx, y0+hgt/2, cz); mesh.rotation.y = -ang; w.add(mesh);
+  var e = new THREE.LineSegments(new THREE.EdgesGeometry(g), mats().wallEdge); e.position.copy(mesh.position); e.rotation.copy(mesh.rotation); w.add(e);
+  return mesh;
+}
+/* a wall from a to b (floor coords), optional openings [{s: start along wall, w, lintel: bool, glass: bool}] */
+function addWall(w, a, b, y0, hgt, thick, inward, openings){
+  var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz); if (L<0.2) return;
+  var ang=Math.atan2(dz,dx), ux=dx/L, uz=dz/L, nx=-uz, nz=ux;
+  if (inward) { var mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2; if ((inward[0]-mx)*nx+(inward[1]-mz)*nz < 0) { nx=-nx; nz=-nz; } }
+  var off = inward ? thick/2 : 0, ox = nx*off, oz = nz*off;
+  var segs = [[0,L]];
+  (openings||[]).sort(function(p,q){return p.s-q.s;}).forEach(function(o){
+    var last = segs.pop(), s0 = Math.max(last[0], o.s), s1 = Math.min(last[1], o.s+o.w);
+    if (s0>last[0]) segs.push([last[0], s0]); if (s1<last[1]) segs.push([s1, last[1]]);
+    if (o.lintel) boxWall(w, a[0]+ux*(s0+s1)/2+ox, y0+DOOR_H, a[1]+uz*(s0+s1)/2+oz, s1-s0, hgt-DOOR_H, thick, ang);
+    if (o.glass) boxWall(w, a[0]+ux*(s0+s1)/2+ox, y0+0.05, a[1]+uz*(s0+s1)/2+oz, s1-s0, DOOR_H-0.05, 0.05, ang, mats().glass);
+  });
+  segs.forEach(function(sg){ var len = sg[1]-sg[0], mid = (sg[0]+sg[1])/2; if (len>0.05) boxWall(w, a[0]+ux*mid+ox, y0, a[1]+uz*mid+oz, len + (inward ? thick : 0), hgt, thick, ang); });
+}
+function dimLine(w, a, b, cx, cz, y){
+  var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz), ux=dx/L, uz=dz/L, nx=-uz, nz=ux, mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2;
+  if ((cx-mx)*nx+(cz-mz)*nz > 0) { nx=-nx; nz=-nz; }
+  var o=1.6, e=0.4, pts=[], P=function(x,z){ pts.push(new THREE.Vector3(x,y,z)); };
+  P(a[0]+nx*0.3, a[1]+nz*0.3); P(a[0]+nx*(o+e), a[1]+nz*(o+e)); P(b[0]+nx*0.3, b[1]+nz*0.3); P(b[0]+nx*(o+e), b[1]+nz*(o+e));
+  P(a[0]+nx*o, a[1]+nz*o); P(b[0]+nx*o, b[1]+nz*o);
+  var t=0.28; [a,b].forEach(function(q){ P(q[0]+nx*o-(ux+nx)*t, q[1]+nz*o-(uz+nz)*t); P(q[0]+nx*o+(ux+nx)*t, q[1]+nz*o+(uz+nz)*t); });
+  w.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), mats().dim));
+  var lb = label3D(fmtLen(L), {scale:0.04, bg:'rgba(255,255,255,.85)'}); lb.position.set(mx+nx*(o+0.9), y+0.5, mz+nz*(o+0.9)); w.add(lb);
+}
+function clearGroup(g){ while (g.children.length) { var ch = g.children.pop(); if (ch.geometry) ch.geometry.dispose(); if (ch.material && ch.material.map) ch.material.map.dispose(); } }
+function build3D(){
+  var p = effPlot(), M = mats();
+  if (!T.staticG) { T.staticG = new THREE.Group(); T.tokG = new THREE.Group(); T.world.add(T.staticG); T.world.add(T.tokG); }
+  var key = B.started ? JSON.stringify([p.plan, p.hood.length, B.showHood, B.floor, B.pv, p.levels]) : 'empty';
+  if (key !== T.staticKey) { T.staticKey = key; clearGroup(T.staticG); if (B.started) buildStatic(p, T.staticG, M); }
+  buildTokens(p, T.tokG, M);
+  var cur = Math.min(B.floor||0, p.levels-1), H = p.levels*FLOOR_H, o = T.orbit; o.c.set(p.w/2, Math.min(cur*FLOOR_H+1.2, H*0.4), p.h/2);
+  if (!T.framed) { o.r = Math.max(34, Math.hypot(p.w, p.h)*3.3 + H*1.2); o.theta = 0.7; o.phi = 1.0; T.framed = true; }
+  size3D(); dirty3D(); if (!T.running) loop3D();
+}
+function buildStatic(p, w, M){
+  var cx = p.w/2, cz = p.h/2, cur = Math.min(B.floor||0, p.levels-1), H = p.levels*FLOOR_H;
+  /* ground shadow under the plot */
+  var sh = new THREE.Mesh(new THREE.PlaneGeometry(p.w+8, p.h+8), M.shadow); sh.rotation.x=-Math.PI/2; sh.position.set(cx, 0.004, cz); w.add(sh);
+  /* neighbors, quiet */
+  if (B.showHood!==false) p.hood.forEach(function(n){ try { var g = extrude(n.pts, n.levels*FLOOR_H); w.add(new THREE.Mesh(g, M.nb)); w.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), M.nbEdge)); } catch(e){} });
+  var edges = p.pts.map(function(q,i){ var r = p.pts[(i+1)%p.pts.length]; return {a:q, b:r, L:Math.hypot(r[0]-q[0], r[1]-q[1]), i:i}; });
+  for (var f=0; f<p.levels; f++) {
+    var y0 = f*FLOOR_H;
+    if (f > cur) { /* ghost outline of floors above */
+      var gg = extrude(p.pts, WALL_H); gg.translate(0, y0, 0); w.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg, 25), M.ghost)); continue;
+    }
+    var slab = new THREE.Mesh(extrude(p.pts, f ? SLAB_T : 0.12), f===cur ? M.slab : M.wall); slab.position.y = f ? y0-SLAB_T : y0-0.12; w.add(slab);
+    w.add(new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry, 25), M.wallEdge)).position.y = slab.position.y;
+    edges.forEach(function(e){
+      var ops = [];
+      if (f===0) (p.plan.ext[e.i]||[]).forEach(function(o){ ops.push({s: o.s*e.L - o.w/2, w: o.w, lintel:true, glass: o.kind==='window'}); });
+      else if (e.L>3) ops.push({s:e.L*0.5-0.6, w:1.2, lintel:true, glass:true});
+      addWall(w, e.a, e.b, y0, WALL_H, WALL_T, [cx,cz], ops);
+    });
+    floorWalls(p, f).forEach(function(r){ addWall(w, r.a, r.b, y0, WALL_H-0.1, MOD_T, null, r.door!==null ? [{s:r.door-DOOR_W/2, w:DOOR_W, lintel:true}] : []); });
+    if (f===cur) roomsOf(p, f).rooms.forEach(function(r){ if (isOutdoor(r.name)) { var pad = new THREE.Mesh(new THREE.BoxGeometry(r.x1-r.x0, 0.08, r.y1-r.y0), new THREE.MeshLambertMaterial({color: r.name.indexOf('Pool')===0 ? '#8FC6E8' : '#E4E3EA'})); pad.position.set(r.cx, y0+0.04, r.cy); w.add(pad); } var lb = label3D(r.name, {scale:0.03, bg:'rgba(255,255,255,0)', fg:'#8A80A3'}); lb.position.set(r.cx, y0+0.25, r.cy+Math.min(1.2, (r.y1-r.y0)*0.3)); w.add(lb); });
+  }
+  if (B.pv && cur===p.levels-1) { var pv = new THREE.Mesh(new THREE.BoxGeometry(p.w*0.32, 0.1, p.h*0.26), M.pv); pv.position.set(p.w*0.68, cur*FLOOR_H+WALL_H+0.05, p.h*0.3); w.add(pv); }
+  /* dimensions, ground floor only */
+  edges.forEach(function(e){ if (e.L>=2.5) dimLine(w, e.a, e.b, cx, cz, 0.03); });
+}
+function buildTokens(p, w, M){
+  clearGroup(w); T.toks = [];
+  var items = buildItems(), auto = placeItems(items, p.w, p.h, 0, p), colors = {app:'#FFC54D', ev:'#E9A9E4', fix:'#7FD0F5'};
+  var sph = new THREE.SphereGeometry(0.5, 20, 14), ring = new THREE.TorusGeometry(0.8, 0.08, 8, 28);
+  items.forEach(function(it, i){
+    var c = catItem(B.items.filter(function(x){return x.uid===it.uid;})[0].code), pos = B.pos[it.uid] || [auto[i].x/p.w, auto[i].y/p.h, 0], fl = Math.min(pos[2]||0, p.levels-1);
+    var m = new THREE.Mesh(sph, new THREE.MeshLambertMaterial({color: c.fuel==='g' ? '#FF9F8F' : colors[c.cat]}));
+    m.position.set(pos[0]*p.w, fl*FLOOR_H+0.6, pos[1]*p.h); m.userData = {uid:it.uid, floor:fl, name:it.name}; w.add(m); T.toks.push(m);
+    var stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.6,6), M.stalk); stalk.position.set(0,-0.3,0); m.add(stalk);
+    var lb = label3D(it.name.replace(/^EV, /,'EV '), {scale:0.028}); lb.position.set(0, 1.1, 0); m.add(lb);
+    if (B.sel===it.uid) { var rg = new THREE.Mesh(ring, M.ring); rg.rotation.x = Math.PI/2; rg.position.y = -0.55; m.add(rg); }
+  });
+}
+function loop3D(){
+  if (!T) return;
+  var on = el('s-build').className.indexOf('on')>=0;
+  if (!on) { T.running=false; return; }
+  T.running = true;
+  if (T.dirty && !B.edit && B.started) { T.dirty = false; var o = T.orbit; T.camera.position.set(o.c.x + o.r*Math.sin(o.phi)*Math.sin(o.theta), o.c.y + o.r*Math.cos(o.phi), o.c.z + o.r*Math.sin(o.phi)*Math.cos(o.theta)); T.camera.lookAt(o.c); T.renderer.render(T.scene, T.camera); }
+  requestAnimationFrame(loop3D);
+}
+function dirty3D(){ if (T) T.dirty = true; }
+function bind3D(box){
+  var ptrs = {};
+  function ndc(e){ var r = box.getBoundingClientRect(); return new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); }
+  function hitTok(e){ T.ray.setFromCamera(ndc(e), T.camera); var h = T.ray.intersectObjects(T.toks, false); return h.length ? h[0].object : null; }
+  function onPlane(e, y){ T.ray.setFromCamera(ndc(e), T.camera); var pl = new THREE.Plane(new THREE.Vector3(0,1,0), -y), v = new THREE.Vector3(); return T.ray.ray.intersectPlane(pl, v) ? v : null; }
+  box.addEventListener('pointerdown', function(e){
+    ptrs[e.pointerId] = {x:e.clientX, y:e.clientY}; box.setPointerCapture && box.setPointerCapture(e.pointerId);
+    if (Object.keys(ptrs).length>1) { T.drag=null; T.orb=null; var k=Object.keys(ptrs); T.pinch = {d: Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x, ptrs[k[0]].y-ptrs[k[1]].y), r:T.orbit.r}; return; }
+    var m = hitTok(e);
+    if (m) { T.drag = {m:m, moved:false, sx:e.clientX, sy:e.clientY, y:m.position.y, snap:snapB()}; el('b-hint').textContent = 'Drop it where it lives.'; }
+    else T.orb = {sx:e.clientX, sy:e.clientY, th:T.orbit.theta, ph:T.orbit.phi};
+    e.preventDefault();
+  });
+  box.addEventListener('pointermove', function(e){
+    if (ptrs[e.pointerId]) { ptrs[e.pointerId].x=e.clientX; ptrs[e.pointerId].y=e.clientY; }
+    if (T.pinch) { var k=Object.keys(ptrs); if (k.length>1) { var d=Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x, ptrs[k[0]].y-ptrs[k[1]].y); T.orbit.r = Math.max(8, Math.min(600, T.pinch.r * T.pinch.d/Math.max(1,d))); dirty3D(); } return; }
+    if (T.drag) { if (Math.abs(e.clientX-T.drag.sx)+Math.abs(e.clientY-T.drag.sy) > 4) T.drag.moved = true; var v = onPlane(e, T.drag.y); if (v) { var p = effPlot(); T.drag.m.position.x = Math.max(-12, Math.min(p.w+12, v.x)); T.drag.m.position.z = Math.max(-12, Math.min(p.h+12, v.z)); dirty3D(); } }
+    else if (T.orb) { T.orbit.theta = T.orb.th - (e.clientX-T.orb.sx)*0.006; T.orbit.phi = Math.max(0.12, Math.min(1.4, T.orb.ph + (e.clientY-T.orb.sy)*0.005)); dirty3D(); }
+  });
+  function up(e){
+    delete ptrs[e.pointerId];
+    if (T.pinch) { if (!Object.keys(ptrs).length) T.pinch=null; return; }
+    if (T.drag) { var m = T.drag.m, p = effPlot();
+      if (T.drag.moved) { UNDO.stack.push(T.drag.snap); if (UNDO.stack.length > 40) UNDO.stack.shift(); UNDO.redo = []; B.pos[m.userData.uid] = [ +(m.position.x/p.w).toFixed(3), +(m.position.z/p.h).toFixed(3), m.userData.floor ]; }
+      else B.sel = (B.sel===m.userData.uid) ? null : m.userData.uid;
+      T.drag = null; el('b-hint').textContent = 'Drag to orbit. Drag a token to move it.'; renderBuild(); }
+    T.orb = null;
+  }
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', function(e){ T.orbit.r = Math.max(8, Math.min(600, T.orbit.r*(1+e.deltaY*0.0012))); dirty3D(); e.preventDefault(); }, {passive:false});
+}
+/* canvas geometry: one SVG holds the blue box, the three cards, the floor, and the two meters */
+var CV = {W:440, H:300, box:{x:0,y:0,w:332,h:300}, cards:[{k:'app',x:10,y:22,fill:'#FFC54D',t1:'Appliance spec',t2:'by bar code'},{k:'ev',x:10,y:115,fill:'#F1D3F0',t1:'EV spec',t2:'charger and car'},{k:'fix',x:10,y:208,fill:'#BFE3F5',t1:'Building fixtures',t2:'by bar code'}], cw:80, ch:70, floor:{x:104,y:14,w:216,h:272}, meters:[{x:344,y:18,w:90,h:118},{x:344,y:164,w:90,h:118}]};
+function floorBox(){
+  var f = CV.floor, p = B.plot;
+  if (p && !p.none) { var pad=30, sc=Math.min((f.w-2*pad)/p.w,(f.h-2*pad)/p.h), pw=p.w*sc, ph=p.h*sc; return {x:f.x+(f.w-pw)/2, y:f.y+(f.h-ph)/2, w:pw, h:ph, sc:sc, pts:p.pts}; }
+  return {x:f.x+38, y:f.y+46, w:f.w-76, h:f.h-92, generic:true};
+}
+function tokPos(uid, idx, items, fb){
+  var p = B.pos && B.pos[uid];
+  if (p) return {x: fb.x + p[0]*fb.w, y: fb.y + p[1]*fb.h};
+  var q = placeItems(items, fb.w, fb.h, 0, effPlot())[idx]; return {x: fb.x+q.x, y: fb.y+q.y};
+}
+function wrapText(str, n){ var out=[], cur=''; str.split(' ').forEach(function(w){ if ((cur+' '+w).trim().length>n) { out.push(cur.trim()); cur=w; } else cur += ' '+w; }); if (cur.trim()) out.push(cur.trim()); return out; }
+function renderCanvas(){
+  var t = buildTotals(), items = buildItems(), fb = floorBox(), s = '';
+  s += '<svg viewBox="0 0 '+CV.W+' '+CV.H+'" id="b-svg" role="img" aria-label="Building canvas">';
+  s += '<rect x="'+CV.box.x+'" y="'+CV.box.y+'" width="'+CV.box.w+'" height="'+CV.box.h+'" rx="14" fill="#155E7A" stroke="#2B2141" stroke-width="2"/>';
+  /* dashed feeds: cards to a bus, bus to meters */
+  var bx = CV.cards[0].x+CV.cw+8;
+  s += '<g stroke="#6FD1A8" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".9">';
+  CV.cards.forEach(function(c){ var cy=c.y+CV.ch/2; s += '<path d="M'+(c.x+CV.cw)+' '+cy+'H'+bx+'"/>'; });
+  s += '<path d="M'+bx+' '+(CV.cards[0].y+CV.ch/2)+'V'+(CV.cards[2].y+CV.ch/2)+'"/>';
+  s += '<path d="M'+bx+' '+(CV.meters[0].y+CV.meters[0].h/2)+'H'+CV.meters[0].x+'"/><path d="M'+bx+' '+(CV.meters[1].y+CV.meters[1].h/2)+'H'+CV.meters[1].x+'"/>';
+  s += '</g>';
+  /* cards */
+  CV.cards.forEach(function(c){
+    var n = t.byCat[c.k];
+    s += '<g class="card" data-cat="'+c.k+'"><rect x="'+c.x+'" y="'+c.y+'" width="'+CV.cw+'" height="'+CV.ch+'" rx="8" fill="'+c.fill+'" stroke="#2B2141" stroke-width="1.5"/>';
+    s += '<text x="'+(c.x+8)+'" y="'+(c.y+24)+'" font-size="10.5" font-weight="600" fill="#2B2141">'+c.t1+'</text><text x="'+(c.x+8)+'" y="'+(c.y+38)+'" font-size="8.5" fill="#2B2141" opacity=".8">'+c.t2+'</text>';
+    s += '<text x="'+(c.x+8)+'" y="'+(c.y+58)+'" font-size="9" font-weight="600" fill="#2B2141">+ add</text>';
+    if (n) s += '<circle cx="'+(c.x+CV.cw)+'" cy="'+c.y+'" r="9" fill="#2B2141"/><text x="'+(c.x+CV.cw)+'" y="'+(c.y+3.5)+'" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">'+n+'</text>';
+    s += '</g>';
+  });
+  /* floor */
+  if (fb.generic) s += '<rect x="'+fb.x+'" y="'+fb.y+'" width="'+fb.w+'" height="'+fb.h+'" rx="10" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><text x="'+(fb.x+fb.w/2)+'" y="'+(fb.y+fb.h/2+3)+'" font-size="9" fill="#6A5F80" text-anchor="middle">Look up an address for the real outline</text>';
+  else s += '<path d="'+fb.pts.map(function(q,i){ return (i?'L':'M')+(fb.x+q[0]*fb.sc).toFixed(1)+' '+(fb.y+q[1]*fb.sc).toFixed(1); }).join('')+'Z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2" stroke-linejoin="round"/>';
+  if (B.pv) s += '<rect x="'+(fb.x+fb.w*0.6).toFixed(1)+'" y="'+(fb.y+fb.h*0.06).toFixed(1)+'" width="'+(fb.w*0.3).toFixed(1)+'" height="'+(fb.h*0.2).toFixed(1)+'" rx="2" fill="#2B5D8C" opacity=".85"/>';
+  /* tokens */
+  items.forEach(function(it, i){
+    var q = tokPos(it.uid, i, items, fb), c = catItem(B.items.filter(function(x){return x.uid===it.uid;})[0].code), sel = B.sel===it.uid;
+    s += '<g class="tok" data-uid="'+it.uid+'" transform="translate('+q.x.toFixed(1)+' '+q.y.toFixed(1)+')">';
+    s += '<circle r="13" fill="'+(c.fuel==='g'?'#FFE39A':'#fff')+'" stroke="'+(sel?'#FF6B5B':'#2B2141')+'" stroke-width="'+(sel?2.5:1.5)+'"/>';
+    s += '<svg x="-7" y="-7" width="14" height="14" viewBox="0 0 24 24" stroke="#2B2141" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#'+it.icon+'"/></svg>';
+    s += '<text y="23" font-size="7.5" fill="#fff" text-anchor="middle" stroke="#155E7A" stroke-width="3" paint-order="stroke">'+it.name.replace(/^EV, /,'EV ').slice(0,16)+'</text></g>';
+  });
+  /* meters */
+  var cap = B.cap + buildSolar(), pct = cap ? Math.min(1,t.e/cap) : 0, m0=CV.meters[0], m1=CV.meters[1];
+  s += '<rect x="'+m0.x+'" y="'+m0.y+'" width="'+m0.w+'" height="'+m0.h+'" rx="8" fill="#fff" stroke="#4CAF50" stroke-width="3"/>';
+  s += '<text x="'+(m0.x+8)+'" y="'+(m0.y+18)+'" font-size="10" font-weight="600" fill="#2E7D32">Electric meter</text>';
+  s += '<text x="'+(m0.x+8)+'" y="'+(m0.y+40)+'" font-size="18" font-weight="700" fill="#2B2141">'+fmtW(t.e,'kW')+'</text>';
+  s += '<text x="'+(m0.x+8)+'" y="'+(m0.y+54)+'" font-size="8.5" fill="#6A5F80">connected · ceiling '+fmtW(cap,'kW')+'</text>';
+  s += '<rect x="'+(m0.x+8)+'" y="'+(m0.y+62)+'" width="'+(m0.w-16)+'" height="8" rx="4" fill="#EAE6F5"/><rect x="'+(m0.x+8)+'" y="'+(m0.y+62)+'" width="'+((m0.w-16)*pct).toFixed(1)+'" height="8" rx="4" fill="'+(pct>0.9?'#FF6B5B':'#4CAF50')+'"/>';
+  wrapText(t.e>cap ? 'All at once would trip it.' : 'All at once still fits.', 18).forEach(function(ln,i){ s += '<text x="'+(m0.x+8)+'" y="'+(m0.y+86+i*11)+'" font-size="8.5" fill="#6A5F80">'+ln+'</text>'; });
+  s += '<rect x="'+m1.x+'" y="'+m1.y+'" width="'+m1.w+'" height="'+m1.h+'" rx="8" fill="#fff" stroke="#4CAF50" stroke-width="3"/>';
+  s += '<text x="'+(m1.x+8)+'" y="'+(m1.y+18)+'" font-size="10" font-weight="600" fill="#2E7D32">Gas meter</text>';
+  s += '<text x="'+(m1.x+8)+'" y="'+(m1.y+40)+'" font-size="18" font-weight="700" fill="#2B2141">'+(t.g ? (t.g/1000).toFixed(0)+'k' : '0')+'</text>';
+  s += '<text x="'+(m1.x+8)+'" y="'+(m1.y+54)+'" font-size="8.5" fill="#6A5F80">'+(t.g ? 'BTU/h · '+(t.g/100000).toFixed(1)+' therms/h' : 'no gas yet')+'</text>';
+  wrapText(t.g ? 'Never touches the electric ceiling'+(t.gw?', except '+fmtW(t.gw,'W')+' of motors.':'.') : 'Gas appliances land here, not on the panel.', 18).forEach(function(ln,i){ s += '<text x="'+(m1.x+8)+'" y="'+(m1.y+72+i*11)+'" font-size="8.5" fill="#6A5F80">'+ln+'</text>'; });
+  if (B.plot && !B.plot.none) s += '<text x="'+(CV.box.w-8)+'" y="'+(CV.box.h-7)+'" font-size="7.5" text-anchor="end" fill="#fff" opacity=".6">© OpenStreetMap</text>';
+  s += '</svg>';
+  el('b-3d').innerHTML = s;
+  bindCanvas();
+}
+/* drag, tap to select, tap a card to add */
+function bindCanvas(){
+  var svg = el('b-svg'), fb = floorBox(), drag = null;
+  function pt(e){ var m = svg.getScreenCTM(); if (!m) return {x:0,y:0}; var q = svg.createSVGPoint(); q.x=e.clientX; q.y=e.clientY; var r = q.matrixTransform(m.inverse()); return {x:r.x, y:r.y}; }
+  svg.addEventListener('pointerdown', function(e){
+    var tok = e.target.closest ? e.target.closest('.tok') : null;
+    if (!tok) return;
+    var tr = tok.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/), p = pt(e);
+    drag = {uid: tok.getAttribute('data-uid'), el: tok, ox: +tr[1], oy: +tr[2], sx: p.x, sy: p.y, x:+tr[1], y:+tr[2], moved:false};
+    tok.setAttribute('class','tok drag'); svg.setPointerCapture && svg.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  svg.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var p = pt(e), dx = p.x-drag.sx, dy = p.y-drag.sy;
+    if (Math.abs(dx)+Math.abs(dy) > 3) drag.moved = true;
+    drag.x = Math.max(CV.box.x+14, Math.min(CV.box.x+CV.box.w-14, drag.ox+dx)); drag.y = Math.max(CV.box.y+14, Math.min(CV.box.y+CV.box.h-14, drag.oy+dy));
+    drag.el.setAttribute('transform','translate('+drag.x.toFixed(1)+' '+drag.y.toFixed(1)+')');
+  });
+  function up(e){
+    if (!drag) return;
+    if (drag.moved) { B.pos = B.pos||{}; B.pos[drag.uid] = [ +((drag.x-fb.x)/fb.w).toFixed(3), +((drag.y-fb.y)/fb.h).toFixed(3) ]; }
+    else B.sel = (B.sel===drag.uid) ? null : drag.uid;
+    drag = null; renderBuild();
+  }
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('click', function(e){ var c = e.target.closest ? e.target.closest('.card') : null; if (c) openCatalog(c.getAttribute('data-cat')); });
+}
+function openCatalog(cat, msg){
+  B.lastCat = cat;
+  var hh = '<h2>'+CATNAMES[cat]+'</h2><div class="sub">Scan a bar code, or tap one from the list.</div>'
+    + '<div class="scanrow"><input id="scan" inputmode="numeric" placeholder="Type or scan a bar code" onkeydown="if(event.key===\'Enter\')addCode(this.value)"><button class="btn sun sm" onclick="addCode(el(\'scan\').value)">Add</button></div>'
+    + (msg ? '<div class="added">'+msg+'</div>' : '') + '<div class="cat">';
+  CATALOG.filter(function(c){ return c.cat===cat; }).forEach(function(c){
+    var d = c.fuel==='g' ? (c.btu/1000).toFixed(0)+'k BTU/h gas'+(c.w?' + '+fmtW(c.w,'W'):'') : fmtW(c.w,'W');
+    d += c.always ? ' · background' : (c.kind ? ' · '+KINDS[c.kind].label : '');
+    hh += '<button onclick="addCode(\''+c.code+'\')"><svg class="ic"><use href="#'+c.icon+'"/></svg><div><b>'+c.name+'</b><div class="d">'+d+'</div></div><div class="c"><i></i>'+c.code+'</div></button>';
+  });
+  hh += '</div><div class="row"><button class="btn soft" onclick="closeSheet()">Done</button></div>';
+  openSheet(hh);
+}
+/* ---------- address lookup (OpenStreetMap, display only) ---------- */
+/* Prototype only. A hosted version would do this on its own backend against Overture footprints. */
+function fetchJSON(url, ms){
+  var ctl = ('AbortController' in window) ? new AbortController() : null, tm = ctl && setTimeout(function(){ ctl.abort(); }, ms||12000);
+  return fetch(url, ctl ? {signal:ctl.signal} : {}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
+}
+function setInfo(msg, err){ var i = el('b-info'); i.textContent = msg; i.title = msg; i.className = 'msg'+(err?' err':''); }
+function lookupAddress(){
+  var q = (B.addr||'').trim();
+  if (!q) { setInfo('Type an address first.', true); return; }
+  var btn = el('b-look'); btn.disabled = true; btn.textContent = 'Looking';
+  setInfo('Finding '+q+'…');
+  fetchJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&polygon_geojson=1&extratags=1&addressdetails=1&q='+encodeURIComponent(q))
+  .then(function(res){
+    if (!res || !res.length) throw new Error('No match for that address.');
+    var r = res[0], lat=+r.lat, lon=+r.lon;
+    var f = {ring: ringFrom(r.geojson), tags: r.extratags||{}, label: shortName(r), lat:lat, lon:lon, ways:[]};
+    setInfo('Found the address. Mapping the buildings around it…');
+    return fetchJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json][timeout:20];way(around:140,'+lat+','+lon+')["building"];out geom tags;'), 20000)
+      .then(function(o){ f.ways = (o.elements||[]).filter(function(w){ return w.geometry && w.geometry.length>3; }).map(function(w){ return {ring: w.geometry.map(function(p){ return [p.lon,p.lat]; }), tags: w.tags||{}}; }); return f; })
+      .catch(function(){ return f; });
+  })
+  .then(function(f){ setPlot(f); })
+  .catch(function(e){ setInfo((e.name==='AbortError' ? 'The map service took too long.' : e.message)+' Using a generic box.', true); B.plot=null; B.plan=null; renderBuild(); })
+  .finally(function(){ btn.disabled=false; btn.textContent='Look up'; });
+}
+function shortName(r){ var a = r.address||{}; var s = [ (a.house_number?a.house_number+' ':'')+(a.road||''), a.city||a.town||a.village||a.suburb||'' ].filter(Boolean).join(', '); return s || (r.display_name||'').split(',').slice(0,2).join(','); }
+function ringFrom(gj){
+  if (!gj) return null;
+  if (gj.type==='Polygon') return gj.coordinates[0];
+  if (gj.type==='MultiPolygon') { var best=null, ba=0; gj.coordinates.forEach(function(p){ var a=Math.abs(ringArea(toLocal(p[0]).pts)); if(a>ba){ba=a;best=p[0];} }); return best; }
+  return null;
+}
+function centroidLL(ring){ return {lat: ring.reduce(function(s,p){return s+p[1];},0)/ring.length, lon: ring.reduce(function(s,p){return s+p[0];},0)/ring.length}; }
+function toLocal(ring, o){
+  o = o || centroidLL(ring); var k = Math.cos(o.lat*Math.PI/180);
+  return {pts: ring.map(function(p){ return [ (p[0]-o.lon)*k*111320, -(p[1]-o.lat)*110540 ]; })};
+}
+function ringArea(pts){ var a=0; for (var i=0;i<pts.length;i++){ var j=(i+1)%pts.length; a += pts[i][0]*pts[j][1]-pts[j][0]*pts[i][1]; } return a/2; }
+function inRing(pt, ring){ var x=pt[0], y=pt[1], c=false; for (var i=0,j=ring.length-1;i<ring.length;j=i++){ var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1]; if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function levelsOf(tags, sqft){ var lv = parseInt(tags['building:levels'],10); if (!(lv>0)) { var hgt = parseFloat(tags.height); lv = hgt>0 ? Math.max(1, Math.round(hgt/3.2)) : (sqft>2600 ? 2 : 1); } return Math.min(lv, 60); }
+function setPlot(f){
+  var ring = f.ring, tags = f.tags||{}, pt=[f.lon,f.lat];
+  if (!ring || ring.length<3) {
+    var hit = f.ways.filter(function(w){ return inRing(pt, w.ring); })[0];
+    if (!hit && f.ways.length) { var bd=1e9; f.ways.forEach(function(w){ var c=centroidLL(w.ring), d=Math.pow((c.lon-f.lon)*Math.cos(f.lat*Math.PI/180),2)+Math.pow(c.lat-f.lat,2); if (d<bd){bd=d;hit=w;} }); if (bd > Math.pow(30/111320,2)) hit=null; }
+    if (hit) { ring = hit.ring; tags = hit.tags; }
+  }
+  pushUndo();
+  if (!ring) { B.plot = {label:f.label, none:true}; renderBuild(); setInfo('Found '+f.label+', but no building outline is on file. Using a generic box.'); return; }
+  var o = centroidLL(ring), loc = toLocal(ring, o).pts, m2 = Math.abs(ringArea(loc)), sqft = Math.round(m2*10.7639/10)*10, lv = levelsOf(tags, sqft);
+  var xs = loc.map(function(p){return p[0];}), ys = loc.map(function(p){return p[1];});
+  var minx=Math.min.apply(null,xs), maxx=Math.max.apply(null,xs), miny=Math.min.apply(null,ys), maxy=Math.max.apply(null,ys);
+  var norm = function(pts){ return pts.map(function(p){ return [ +(p[0]-minx).toFixed(2), +(p[1]-miny).toFixed(2) ]; }); };
+  var tc = [ (minx+maxx)/2, (miny+maxy)/2 ];
+  var hood = f.ways.filter(function(w){ var c = centroidLL(w.ring), l = toLocal([[c.lon,c.lat]], o).pts[0]; return !inRing(l, loc) && Math.abs(l[0]-tc[0])<150 && Math.abs(l[1]-tc[1])<150; })
+    .map(function(w){ var lp = toLocal(w.ring, o).pts; return {pts: norm(lp), levels: levelsOf(w.tags, Math.abs(ringArea(lp))*10.7639)}; }).slice(0, 220);
+  B.plot = { label:f.label, pts: norm(loc), w:+(maxx-minx).toFixed(2), h:+(maxy-miny).toFixed(2), sqft:sqft, levels:lv, type:tags.building||'', hood:hood };
+  var total = sqft*lv;
+  B.cap = total < 1100 ? 8000 : (total < 2600 ? 12000 : 24000);
+  B.floor = 0; if (T) T.framed = false; B.wiz = {levels:lv}; makePlan(); B.pos = {}; B.edit = true; B.selRoom = null; B.started = true;
+  renderBuild();
+  setInfo('Found '+f.label+'. Footprint about '+sqft.toLocaleString()+' sq ft, '+lv+(lv===1?' story':' stories')+(tags.building && tags.building!=='yes' ? ', '+tags.building : '')+', '+hood.length+(hood.length===1?' neighbor':' neighbors')+' mapped. Service set to '+fmtW(B.cap,'kW')+' from the size; change it if you know better. Rooms start blank: add them from the palette. Map data © OpenStreetMap contributors.');
+}
+var GENERIC_PLOT = {label:'Blank lot', pts:[[0,0],[12.2,0],[12.2,9.1],[0,9.1]], w:12.2, h:9.1, sqft:1200, levels:1, hood:[], generic:true};
+function effPlot(){
+  var base = (B.plot && !B.plot.none) ? B.plot : GENERIC_PLOT;
+  if (!B.plan) makePlan();
+  var pl = B.plan, bb = bboxOf(pl.outline), w = +bb.maxx.toFixed(2), h = +bb.maxy.toFixed(2), m2 = Math.abs(ringArea(pl.outline));
+  return {label: base.label, pts: pl.outline, w:w, h:h, sqft: Math.round(m2*10.7639/10)*10, levels: pl.levels, type: base.type||'', hood: base.hood||[], generic: !!base.generic, plan: pl};
+}
+function fmtLen(m){ var ft = m*3.28084; return (ft<10 ? ft.toFixed(1) : Math.round(ft)) + ' ft'; }
+function parseLen(str){ var m = String(str||'').trim().toLowerCase().match(/^([\d.]+)\s*(ft|feet|'|m|meters|metres)?\s*([\d.]+)?\s*("|in)?/); if (!m) return null; var v = parseFloat(m[1]); if (isNaN(v)) return null; if (m[2]==='m'||m[2]==='meters'||m[2]==='metres') return v; if (m[3]) v += parseFloat(m[3])/12; return v/3.28084; }
+/* ---------- plan model ----------
+B.plan = { outline:[[x,y]..] metres from the bbox corner, levels, ext:[ per outline edge: [{s, w, kind:'door'|'window'}] ],
+           floors:[ { mods:[ {id, name, x, y, w, h, doors:[{e:0..3, s:fraction}]} ] } ] }
+Rooms are movable modules (rectangles in metres). Edges: 0 top, 1 right, 2 bottom, 3 left.
+Generated by makePlan() from the footprint plus the three setup answers in B.wiz; edited by the plan editor. */
+var ROOM_NAMES = ['Living','Kitchen','Dining','Bedroom','Bath','Hall','Closet','Office','Den','Study','Nook','Garage','Laundry','Utility','Workshop','Storage','Patio','Porch','Deck','Pool','EV parking','Room'];
+var ROOM_GROUPS = [['Rooms',['Living','Kitchen','Dining','Bedroom','Bath','Hall','Closet','Office','Den','Study','Nook']],['Utility',['Garage','Laundry','Utility','Workshop','Storage']],['Outdoor',['Patio','Porch','Deck','Pool','EV parking']]];
+var OUTDOOR = {Patio:1, Porch:1, Deck:1, Pool:1, 'EV parking':1};
+function isOutdoor(name){ return !!OUTDOOR[name.replace(/ \d+$/,'')]; }
+var ROOM_SIZE = {Living:[5.2,4.6], Kitchen:[4.2,3.6], Dining:[3.6,3.4], Bedroom:[3.8,3.6], Bath:[2.6,2.2], Garage:[6.2,6.0], Laundry:[2.4,2.2], Utility:[2.2,2.0], Workshop:[4.0,3.6], Office:[3.2,3.0], Storage:[2.4,2.4], Den:[3.6,3.4], Hall:[1.4,4.0], Closet:[1.6,1.2], Nook:[2.4,2.2], Study:[3.0,3.0], Patio:[4.0,3.0], Porch:[3.0,1.8], Deck:[4.5,3.0], Pool:[8.0,4.0], 'EV parking':[5.5,2.8], Room:[3.4,3.2]};
+function sizeFor(name){ var k = name.replace(/ \d+$/,''); return (ROOM_SIZE[k] || ROOM_SIZE.Room).slice(); }
+function distToRing(pt, pts){ var best=1e9; for (var i=0;i<pts.length;i++){ var a=pts[i], b=pts[(i+1)%pts.length], dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy||1e-9, t=Math.max(0,Math.min(1,((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/L2)), px=a[0]+t*dx-pt[0], py=a[1]+t*dy-pt[1]; best=Math.min(best, Math.hypot(px,py)); } return best; }
+function bboxOf(pts){ var xs=pts.map(function(q){return q[0];}), ys=pts.map(function(q){return q[1];}); return {minx:Math.min.apply(null,xs), maxx:Math.max.apply(null,xs), miny:Math.min.apply(null,ys), maxy:Math.max.apply(null,ys)}; }
+function normalizeOutline(pts){ var b=bboxOf(pts); return pts.map(function(q){ return [ +(q[0]-b.minx).toFixed(2), +(q[1]-b.miny).toFixed(2) ]; }); }
+function roomNamesFor(f, levels, wiz){
+  var beds = [], n = wiz.bedrooms||3; for (var i=0;i<n;i++) beds.push(i ? 'Bedroom '+(i+1) : 'Bedroom');
+  if (f===0) return ['Living','Kitchen'].concat(wiz.garage ? ['Garage'] : []).concat(['Laundry','Bath']).concat(levels===1 ? beds : []);
+  if (f===1) return beds.concat(['Bath','Hall']);
+  return ['Office','Storage','Den','Study'];
+}
+function gridFor(target, w, h){
+  var aspect = w/Math.max(0.5,h), cols = Math.max(1, Math.min(5, Math.round(Math.sqrt(target*aspect)))), rows = Math.max(1, Math.min(5, Math.ceil(target/cols)));
+  if (w/cols < 3 && cols>1) cols--; if (h/rows < 3 && rows>1) rows--;
+  return {cols:cols, rows:rows};
+}
+var _mid = 0;
+function newId(){ return 'm'+(Date.now().toString(36))+(_mid++).toString(36); }
+function modCenter(m){ return [m.x+m.w/2, m.y+m.h/2]; }
+function modEdge(m, e){ return e===0 ? [[m.x,m.y],[m.x+m.w,m.y]] : e===1 ? [[m.x+m.w,m.y],[m.x+m.w,m.y+m.h]] : e===2 ? [[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]] : [[m.x,m.y+m.h],[m.x,m.y]]; }
+function modInward(e){ return e===0 ? [0,1] : e===1 ? [-1,0] : e===2 ? [0,-1] : [1,0]; }
+function defaultDoor(m, outline){
+  var bb = bboxOf(outline), cx=bb.maxx/2, cy=bb.maxy/2, best=0, bd=1e9;
+  for (var e=0;e<4;e++){ var ed = modEdge(m,e), mx=(ed[0][0]+ed[1][0])/2, my=(ed[0][1]+ed[1][1])/2, out = [mx-modInward(e)[0]*0.6, my-modInward(e)[1]*0.6]; var d = Math.hypot(mx-cx, my-cy) + (inRing(out, outline) ? 0 : 50); if (d<bd){bd=d;best=e;} }
+  return [{e:best, s:0.5}];
+}
+function makePlan(){
+  var base = (B.plot && !B.plot.none) ? B.plot : GENERIC_PLOT, wiz = B.wiz || (B.wiz = {levels:base.levels});
+  var outline = normalizeOutline(base.pts), levels = Math.max(1, Math.min(6, wiz.levels||base.levels||1));
+  var plan = {outline:outline, levels:levels, ext:[], floors:[]};
+  for (var f=0; f<levels; f++) plan.floors.push({mods:[]});
+  var edges = outline.map(function(q,i){ var r=outline[(i+1)%outline.length]; return {L:Math.hypot(r[0]-q[0], r[1]-q[1]), i:i}; }).sort(function(x,y){return y.L-x.L;});
+  outline.forEach(function(){ plan.ext.push([]); });
+  if (edges[0] && edges[0].L>3.5) plan.ext[edges[0].i].push({s:0.5, w:Math.min(2.4, edges[0].L*0.4), kind:'window'});
+  if (edges[1] && edges[1].L>2.2) plan.ext[edges[1].i].push({s:0.3, w:DOOR_W, kind:'door'});
+  B.plan = plan;
+}
+function setLevels(n){ pushUndo(); var pl = effPlot().plan; n = Math.max(1, Math.min(6, n)); while (pl.floors.length < n) pl.floors.push({mods:[]}); pl.floors.length = n; pl.levels = n; B.wiz = B.wiz||{}; B.wiz.levels = n; if (B.floor >= n) B.floor = n-1; if (T) T.framed=false; renderBuild(); }
+function floorOf(plan, f){ return plan.floors[Math.min(f||0, plan.floors.length-1)]; }
+function roomsOf(p, f){
+  var plan = p.plan;
+  if (!plan) return {rooms:[{x0:0,y0:0,x1:p.w,y1:p.h,cx:p.w/2,cy:p.h/2,name:'Living'}]};
+  return {rooms: floorOf(plan, f).mods.map(function(m){ return {id:m.id, x0:m.x, y0:m.y, x1:m.x+m.w, y1:m.y+m.h, cx:m.x+m.w/2, cy:m.y+m.h/2, name:m.name, m:m}; })};
+}
+function roomNamed(R, name){ return R.rooms.filter(function(r){ return r.name===name; })[0]; }
+function zonesFor(p){
+  var R = roomsOf(p, 0); if (!R.rooms.length) return ZONES;
+  var f = function(r){ return [r.cx/p.w, r.cy/p.h]; }, pick = function(names, fb){ for (var i=0;i<names.length;i++){ var r = roomNamed(R, names[i]); if (r) return f(r); } return fb || f(R.rooms[0]); };
+  return { kitchen: pick(['Kitchen','Dining','Living']), laundry: pick(['Laundry','Utility','Bath','Kitchen']), hvac: pick(['Utility','Hall','Living']), living: pick(['Living','Den']), roof: pick(['Living']), ev: pick(['Garage','EV parking'], [-0.14,0.5]), pool: pick(['Pool'], [1.14,0.5]) };
+}
+var ZONES = { kitchen:[0.25,0.3], laundry:[0.75,0.3], hvac:[0.5,0.55], living:[0.3,0.78], roof:[0.72,0.72], ev:[-0.12,0.5], pool:[1.12,0.5] };
+var ZONE_OF = { fridge:'kitchen',kettle:'kitchen',micro:'kitchen',toaster:'kitchen',coffee:'kitchen',dish:'kitchen',eoven:'kitchen',goven:'kitchen',hdryer:'living',
+  washer:'laundry',edryer:'laundry',gdryer:'laundry',ewh:'laundry',gwh:'laundry',heater:'living',wac:'living',ac:'hvac',furnace:'hvac',tv:'living',lights:'living',base:'living',ev:'ev',pool:'pool' };
+function placeItems(items, W, H, pad, plot){
+  var Z = plot ? zonesFor(plot) : ZONES, used = {}, out = [], step = plot ? Math.min(1.6, W*0.08) : 11;
+  items.forEach(function(it){
+    var z = ZONE_OF[it.base] || 'living', n = used[z] = (used[z]||0)+1, a = Z[z], col = (n-1)%3, row = Math.floor((n-1)/3), outside = z==='ev'||z==='pool';
+    out.push({item:it, x: pad + a[0]*W + (outside ? 0 : (col-1)*step), y: pad + a[1]*H + (outside ? (n-1)*step : (row-1)*step)});
+  });
+  return out;
+}
+/* interior wall runs along a divider line a→b, trimmed to the outline, split at the crossing dividers (cuts, metres along the line) */
+function partitionRuns(a, b, cuts, outline){
+  var dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz), ux=dx/L, uz=dz/L, step=0.2, run=null, runs=[], k=0;
+  cuts = cuts.filter(function(c){ return c>0.01 && c<L-0.01; }).sort(function(p,q){return p-q;});
+  for (var s=0; s<=L+1e-6; s+=step) {
+    var x=a[0]+ux*s, z=a[1]+uz*s, inside = inRing([x,z], outline) && distToRing([x,z], outline) > WALL_T+0.15;
+    while (k<cuts.length && cuts[k] <= s) { if (run && run[1]>run[0]) { run[1]=cuts[k]; runs.push(run); run = inside ? [cuts[k],cuts[k]] : null; } k++; }
+    if (inside && !run) run = [s, s]; else if (inside && run) run[1] = s;
+    if (!inside && run) { if (run[1]>run[0]) runs.push(run); run=null; }
+  }
+  if (run && run[1]>run[0]) runs.push(run);
+  return runs.filter(function(r){ return r[1]-r[0] >= 0.6; }).map(function(r){ return {s0:r[0], s1:r[1], a:[a[0]+ux*r[0], a[1]+uz*r[0]], b:[a[0]+ux*r[1], a[1]+uz*r[1]], key: null}; });
+}
+/* interior walls: each module's four edges, inset slightly so neighbours don't coincide, trimmed to the outline, with its doors mapped on */
+var MOD_T = 0.1;
+function floorWalls(p, f){
+  var plan = p.plan, out = [];
+  if (!plan) return out;
+  floorOf(plan, f).mods.forEach(function(m){
+    if (isOutdoor(m.name)) return;
+    for (var e=0;e<4;e++){
+      var ed = modEdge(m,e), n = modInward(e), a=[ed[0][0]+n[0]*MOD_T/2, ed[0][1]+n[1]*MOD_T/2], b=[ed[1][0]+n[0]*MOD_T/2, ed[1][1]+n[1]*MOD_T/2], L = Math.hypot(b[0]-a[0], b[1]-a[1]);
+      if (L < 0.6) continue;
+      partitionRuns(a, b, [], plan.outline).forEach(function(r){
+        var door = null; (m.doors||[]).forEach(function(d){ if (d.e===e) { var sd = d.s*L; if (sd-DOOR_W/2 >= r.s0+0.15 && sd+DOOR_W/2 <= r.s1-0.15) door = sd - r.s0; } });
+        r.key = m.id+':'+e; r.mod = m; r.e = e; r.door = door; r.L = L; out.push(r);
+      });
+    }
+  });
+  return out;
+}
+
+function buildItems(){ return B.items.map(function(x){ var c=catItem(x.code); return c ? {base:c.id, icon:c.icon, name:c.name, uid:x.uid} : null; }).filter(Boolean); }
+
+function runBuild(){
+  var always=[], loads=[], gas=[], seen={};
+  B.items.forEach(function(x){
+    var c = catItem(x.code); if(!c) return;
+    var base = Object.assign({}, c); delete base.code; delete base.cat; delete base.fuel;
+    var id = c.id; seen[id] = (seen[id]||0)+1; if (seen[id]>1) { id = c.id+'_'+seen[id]; base.name = c.name+' ('+seen[id]+')'; }
+    base.id = id; base.uid = x.uid;
+    if (c.fuel==='g') { gas.push({id:'g_'+id, name:c.name, btu:c.btu, req:c.req.map(function(r){ return Object.assign({},r); })}); if (!c.w) return; base.name = c.name + ' (motor)'; base.w = c.w; }
+    if (c.always) always.push(base); else loads.push(base);
+  });
+  if (!loads.length && !always.length) { openSheet('<h2>Nothing to run</h2><p class="body">Scan in at least one thing that draws electricity first.</p><div class="row"><button class="btn sun" onclick="closeSheet()">Back</button></div>'); return; }
+  if (!loads.length) { openSheet('<h2>Only background loads</h2><p class="body">Nothing here ever asks for power. Add an appliance, fixture, or EV so there are decisions to make.</p><div class="row"><button class="btn sun" onclick="closeSheet()">Back</button></div>'); return; }
+  var addr = (B.addr||'').trim() || 'Your building', solar = buildSolar(), t = buildTotals(), cap = B.cap, hasPlot = B.plot && !B.plot.none;
+  var L = { id:0, name: hasPlot ? B.plot.label : addr, scene: 'plot', plot: effPlot(), pos: B.pos||{}, unit:'kW', cap:cap, start:h(6), end:h(24), icon:'i-homes',
+    solar: solar || undefined, battery: B.pv===2 ? {p:5000,e:10000} : undefined,
+    intro:'This is '+addr+'. '+fmtW(cap,'kW')+' of service'+(solar?', up to '+fmtW(solar,'kW')+' of solar at midday':'')+(B.pv===2?', and a 10 kWh battery':'')+'. You scanned in '+fmtW(t.e,'kW')+' of connected electric load'+(t.g?' and '+(t.g/1000).toFixed(0)+'k BTU/h of gas':'')+'. Same rules as always: On, Later, Off, and a ceiling that does not care how nice the address is.',
+    whatsNew:['Connected load is everything that could run. Demand is what is running now. The day is won by timing, not by the total.'].concat(t.g ? ['Gas appliances show up on their own meter. A gas range at dinner is a load the electric panel never sees.'] : []),
+    lesson:'You ran a building you specified yourself. Whatever tripped or waited today is the conversation a customer has when they add an EV or a new range without checking the panel.',
+    always: always, loads: loads, gas: gas };
+  startLevel(L);
+}
+function resetProgress(){ if (confirm('Clear all stars?')) { progress = {stars:[0,0,0,0,0,0]}; save('headroom.progress',progress); renderHome(); } }
+function show(id){ document.querySelectorAll('.screen').forEach(function(s){ s.className='screen'; }); el(id).className='screen on'; document.querySelector('.app').className = 'app'+(id==='s-build'?' wide':''); window.scrollTo(0,0); }
+
+/* ---------- level setup ---------- */
+function startLevel(i){
+  var custom = typeof i === 'object', L = custom ? i : LEVELS[i];
+  var loads = L.loads.map(function(d){ return Object.assign({}, d, {status:'idle', remaining:0, deadline:0, waited:0, reqIdx:0, served:0, missed:0}); });
+  var always = (L.always||[]).map(function(d){ return Object.assign({}, d); });
+  var gas = (L.gas||[]).map(function(d){ return Object.assign({}, d, {status:'idle', remaining:0, reqIdx:0}); });
+  G = { li: custom ? -1 : i, L:L, t:L.start, loads:loads, always:always, gas:gas, running:false, speed:1, timer:null,
+        sat:100, rel:100, trips:0, tripUntil:0, served:0, missed:0, declined:0,
+        bat: L.battery ? {mode:'hold', stored:L.battery.e*0.3} : null,
+        dr: L.dr ? {used:false, until:0} : null, pendingAsk:false, ended:false };
+  show('s-play');
+  el('p-lvl').textContent = custom ? 'Your building · '+L.name : 'Level '+L.id+' · '+L.name;
+  renderPowers(); renderLoads(); renderFrame();
+  openSheet('<h2>'+L.name+'</h2><div class="sub">Ceiling: '+fmtW(L.cap,L.unit)+(L.solar?' from the grid, plus up to '+fmtW(L.solar,L.unit)+' of solar':'')+'</div>'
+    + '<p class="body">'+L.intro+'</p>'
+    + '<div class="lesson"><b>New this level</b><br>'+L.whatsNew.join('<br>')+'</div>'
+    + '<div class="row"><button class="btn sun" onclick="closeSheet();setRunning(true)">Start the day</button></div>');
+}
+function quitLevel(){ var custom = G && G.li<0; setRunning(false); G=null; if (custom) openBuild(); else { renderHome(); show('s-home'); } }
+function replayLevel(){ closeSheet(); startLevel(G.li<0 ? G.L : G.li); }
+
+/* ---------- simulation ---------- */
+function solarAt(t){ var L=G.L; if(!L.solar) return 0; var a=h(6,30), b=h(19,30); if(t<=a||t>=b) return 0; return Math.round(L.solar*Math.sin(Math.PI*(t-a)/(b-a))); }
+function alwaysDraw(){ var s=0; G.always.forEach(function(a){ s += a.w; if (a.cycle && (G.t % a.cycle.every) < a.cycle.dur) s += a.cycle.w; }); return s; }
+function demand(){ var s = alwaysDraw(); G.loads.forEach(function(l){ if(l.status==='on') s += effW(l); }); if (G.bat && G.bat.mode==='charge' && G.bat.stored < G.L.battery.e) s += G.L.battery.p; return s; }
+function effW(l){ if (G.dr && G.dr.until > G.t && l.id===G.L.dr.load) return Math.round(l.w*(1-G.L.dr.cut)); return l.w; }
+function capacity(){ var c = G.L.cap + solarAt(G.t); if (G.bat && G.bat.mode==='discharge' && G.bat.stored > 0) c += Math.min(G.L.battery.p, G.bat.stored*60); return c; }
+function headroom(){ return capacity() - demand(); }
+
+function tick(){
+  if (!G || G.ended) return;
+  G.t++;
+  var L = G.L, newAsk = false;
+  if (G.bat) {
+    if (G.bat.mode==='charge') { G.bat.stored = Math.min(L.battery.e, G.bat.stored + L.battery.p/60); if (G.bat.stored>=L.battery.e) G.bat.mode='hold'; }
+    if (G.bat.mode==='discharge') { G.bat.stored = Math.max(0, G.bat.stored - Math.min(L.battery.p, G.bat.stored*60)/60); if (G.bat.stored<=0) G.bat.mode='hold'; }
+  }
+  G.loads.forEach(function(l){
+    var r = l.req[l.reqIdx];
+    if (r && G.t >= r.at && l.status==='idle') { l.status='asking'; l.remaining=r.dur; l.deadline = G.t + (r.win||0); l.waited=0; l.reqIdx++; newAsk = true; }
+    else if (l.status==='on') { l.remaining--; if (l.remaining<=0) { l.status='idle'; l.served++; G.served++; } }
+    else if (l.status==='asking') { l.waited++; if (l.kind==='firm' && l.waited%5===0) G.sat = Math.max(0, G.sat-1); }
+    else if (l.status==='queued') {
+      if (headroom() >= effW(l)) { l.status='on'; }
+      else if (G.t > l.deadline) { l.status='idle'; l.missed++; G.missed++; G.sat = Math.max(0, G.sat - KINDS[l.kind].off); }
+    }
+  });
+  G.gas.forEach(function(g){
+    var r = g.req[g.reqIdx];
+    if (r && G.t >= r.at && g.status==='idle') { g.status='on'; g.remaining=r.dur; g.reqIdx++; }
+    else if (g.status==='on') { g.remaining--; if (g.remaining<=0) g.status='idle'; }
+  });
+  if (demand() > capacity()) doTrip();
+  if (newAsk) { G.pendingAsk = true; G.autoPaused = true; setRunning(false); }
+  if (G.t >= L.end) endDay();
+  renderFrame();
+  if (newAsk) renderLoads();
+}
+function doTrip(){
+  G.trips++; G.rel = Math.max(0, G.rel-20);
+  var over = demand() - capacity();
+  G.loads.forEach(function(l){ if (l.status==='on') { l.status='asking'; l.waited=0; } });
+  if (G.bat) G.bat.mode='hold';
+  setRunning(false); renderLoads(); renderFrame();
+  var L = G.L, what = L.id<=4 ? 'The breaker tripped.' : (L.id===5 ? 'The transformer overheated.' : 'The feeder relay opened.');
+  openSheet('<h2>'+what+'</h2><div class="sub">Demand went '+fmtW(over,L.unit)+' over the ceiling</div>'
+    + '<div class="trip">'+(L.id<=4 ? 'Every load on this circuit is off. Everything that was running is asking again, and you have to bring them back one at a time, under the ceiling this time.' : 'Every customer on it is dark. Bring them back in order, firm contracts first.')+'</div>'
+    + '<div class="row"><button class="btn sun" onclick="closeSheet()">Bring it back</button></div>');
+}
+function endDay(){
+  G.ended = true; setRunning(false);
+  G.loads.forEach(function(l){ if (l.status==='on') { l.served++; G.served++; l.status='idle'; } if (l.status==='queued'||l.status==='asking') { l.missed++; G.missed++; G.sat=Math.max(0,G.sat-KINDS[l.kind].off); l.status='idle'; } });
+  var score = Math.min(G.sat, G.rel), stars = score>=95?3:(score>=80?2:(score>=55?1:0));
+  if (G.li>=0 && stars > progress.stars[G.li]) { progress.stars[G.li] = stars; save('headroom.progress', progress); }
+  var next = G.li>=0 && G.li+1 < LEVELS.length && stars>0;
+  openSheet('<h2>'+(stars? 'Day complete' : 'Rough day')+'</h2><div class="bigstars">'+starStr(stars)+'</div>'
+    + '<div class="stat"><div><b>'+G.sat+'</b><span>Goodwill</span></div><div><b>'+G.rel+'</b><span>Reliability</span></div><div><b>'+G.served+'</b><span>Requests served</span></div><div><b>'+(G.missed+G.declined)+'</b><span>Missed or declined</span></div></div>'
+    + '<div class="lesson">'+G.L.lesson+'</div>'
+    + '<div class="row"><button class="btn soft" onclick="replayLevel()">Replay</button>'
+    + (next ? '<button class="btn sun" onclick="closeSheet();startLevel('+(G.li+1)+')">Next level</button>' : '<button class="btn sun" onclick="closeSheet();quitLevel()">'+(G.li<0?'Back to building':'Levels')+'</button>')+'</div>', true);
+}
+
+/* ---------- player actions ---------- */
+function act(id, a){
+  var l = G.loads.filter(function(x){ return x.id===id; })[0]; if(!l) return;
+  if (a==='on') {
+    var over = effW(l) - headroom();
+    if (over > 0) {
+      openSheet('<h2>That would trip it</h2><div class="sub">'+l.name+' needs '+fmtW(effW(l),G.L.unit)+'; only '+fmtW(Math.max(0,headroom()),G.L.unit)+' is free</div>'
+        + '<p class="body">Turn something else off first, defer this, or decline it. You can also push through and see what happens.</p>'
+        + '<div class="row"><button class="btn soft" onclick="closeSheet()">Back</button><button class="btn" style="background:var(--ember)" onclick="closeSheet();forceOn(\''+id+'\')">Push through</button></div>');
+      return;
+    }
+    l.status='on';
+  } else if (a==='later') {
+    l.status='queued'; if (!l.deadline || l.deadline<=G.t) l.deadline = G.t + 120;
+  } else if (a==='off') {
+    if (l.status==='on' && l.kind!=='firm' && l.deadline > G.t) { l.status='queued'; }
+    else { l.status='idle'; G.declined++; G.sat = Math.max(0, G.sat - KINDS[l.kind].off); }
+  }
+  G.pendingAsk = G.loads.some(function(x){ return x.status==='asking'; });
+  renderLoads(); renderFrame();
+  if (!G.pendingAsk && G.autoPaused && !G.ended) { G.autoPaused=false; setRunning(true); }
+}
+function forceOn(id){ var l = G.loads.filter(function(x){ return x.id===id; })[0]; l.status='on'; renderFrame(); doTrip(); }
+function toggleNote(id){ var c = el('L-'+id); c.className = c.className.indexOf('showNote')>=0 ? c.className.replace(' showNote','') : c.className+' showNote'; }
+function setBat(mode){ if(!G.bat) return; G.bat.mode = mode; if (demand()>capacity()) { G.bat.mode='hold'; renderPowers(); openSheet('<h2>Not enough headroom</h2><p class="body">Charging the battery is a load of its own: '+fmtW(G.L.battery.p,G.L.unit)+'. Wait for a quieter hour.</p><div class="row"><button class="btn sun" onclick="closeSheet()">Got it</button></div>'); return; } renderPowers(); renderFrame(); }
+function callDR(){ if(!G.dr||G.dr.used) return; G.dr.used=true; G.dr.until = G.t + G.L.dr.dur; G.sat = Math.max(0,G.sat-2); renderPowers(); renderLoads(); renderFrame(); }
+
+/* ---------- clock ---------- */
+function setRunning(v){
+  if (!G) return;
+  G.running = v && !G.ended;
+  clearInterval(G.timer);
+  if (G.running) G.timer = setInterval(tick, Math.round(130/G.speed));
+  el('playbtn').innerHTML = '<svg class="ic"><use href="#'+(G.running?'i-pause':'i-play')+'"/></svg>';
+  renderBanner();
+}
+function togglePlay(){ G.autoPaused=false; setRunning(!G.running); }
+function setSpeed(s){ G.speed=s; document.querySelectorAll('.speed button').forEach(function(b){ b.className = b.textContent.indexOf(s+'×')===0 ? 'on' : ''; }); if (G.running) setRunning(true); }
+
+/* ---------- rendering ---------- */
+function renderBanner(){
+  var b = el('banner'), asking = G.loads.filter(function(l){ return l.status==='asking'; }).length;
+  if (!G.running && asking) { b.className='banner on'; el('banner-t').textContent = asking===1 ? 'Paused. One request is waiting for a decision.' : 'Paused. '+asking+' requests are waiting.'; el('banner-b').style.display=''; }
+  else if (!G.running && !G.ended) { b.className='banner on'; el('banner-t').textContent='Paused. Take your time.'; el('banner-b').style.display=''; }
+  else if (G.running && G.dr && G.dr.until>G.t && G.dr.until-G.t<=15) { b.className='banner on alert'; el('banner-t').textContent='DR event ends in '+(G.dr.until-G.t)+' min. The AC load jumps back up.'; el('banner-b').style.display='none'; }
+  else if (G.running && demand()/capacity() > 0.9) { b.className='banner on alert'; el('banner-t').textContent='Close to the ceiling.'; el('banner-b').style.display='none'; }
+  else b.className='banner';
+}
+function renderFrame(){
+  if (!G) return;
+  var L=G.L, d=demand(), c=capacity(), pct = c>0 ? d/c : 0;
+  el('p-clock').textContent = fmtT(G.t);
+  el('m-dem').textContent = fmtW(d,L.unit); el('m-of').textContent = 'of '+fmtW(c,L.unit);
+  el('m-pct').textContent = Math.round(pct*100)+'%';
+  var f = el('m-fill'); f.style.width = Math.min(100, pct*100)+'%'; f.className = 'fill'+(pct>0.9?' hot':'');
+  var src = [];
+  if (L.solar) src.push('grid '+fmtW(L.cap,L.unit)+' + solar '+fmtW(solarAt(G.t),L.unit));
+  if (G.bat && G.bat.mode==='discharge' && G.bat.stored>0) src.push('battery adding '+fmtW(Math.min(L.battery.p,G.bat.stored*60),L.unit));
+  if (G.bat && G.bat.mode==='charge' && G.bat.stored<L.battery.e) src.push('battery charging, '+fmtW(L.battery.p,L.unit)+' of the load');
+  if (G.dr && G.dr.until>G.t) src.push('DR event active, '+fmtDur(G.dr.until-G.t)+' left');
+  if (!src.length) src.push('headroom '+fmtW(Math.max(0,c-d),L.unit));
+  el('m-src').textContent = src.join(' · ');
+  var gl = el('m-gas');
+  if (G.gas.length) { var burning = G.gas.filter(function(g){ return g.status==='on'; }), btu = burning.reduce(function(s,g){ return s+g.btu; },0); gl.className='gasline on'; gl.textContent = 'Gas meter: '+(btu ? (btu/1000).toFixed(0)+'k BTU/h · '+burning.map(function(g){ return g.name; }).join(', ') : 'idle')+' · never counts against the ceiling'; }
+  else gl.className='gasline';
+  el('p-score').textContent = 'Goodwill '+G.sat+' · Reliability '+G.rel;
+  if (G.bat) { var g = el('bat-g'); if (g) g.style.width = Math.round(100*G.bat.stored/L.battery.e)+'%'; var bs = el('bat-s'); if (bs) bs.textContent = fmtW(G.bat.stored,'kW').replace(' kW',' kWh') + (L.unit==='MW' ? '' : '') + ' stored'; if (L.unit==='MW' && bs) bs.textContent = (G.bat.stored/1e6).toFixed(1)+' MWh stored'; }
+  if (G.dr) { var db = el('dr-b'); if (db) db.textContent = G.dr.used ? (G.dr.until>G.t ? 'Active' : 'Used') : 'Call it'; }
+  renderScene(pct);
+  renderBanner();
+  G.loads.forEach(function(l){ var m = el('meta-'+l.id); if (m) m.textContent = metaText(l); });
+}
+function metaText(l){
+  if (l.status==='on') return 'Running · '+fmtDur(l.remaining)+' left';
+  if (l.status==='asking') return 'Wants '+fmtDur(l.remaining)+(l.waited>=5?' · waiting '+l.waited+' min':'')+(l.deadline>G.t?' · can wait until '+fmtT(l.deadline):'');
+  if (l.status==='queued') return 'Queued · starts when there is room · by '+fmtT(l.deadline);
+  var r = l.req[l.reqIdx]; return r ? 'Next request '+fmtT(r.at) : (l.served? 'Done for today' : 'Idle');
+}
+function renderLoads(){
+  var L=G.L, hh='';
+  G.always.forEach(function(a){
+    hh += '<div class="load on" id="L-'+a.id+'"><button class="glyph" onclick="toggleNote(\''+a.id+'\')" aria-label="Why it behaves this way"><svg class="ic"><use href="#'+a.icon+'"/></svg></button><div class="name">'+a.name+'<span class="kind">background</span></div><div class="meta">Background draw, never asks</div><div class="w">'+fmtW(a.w,L.unit)+'</div>'
+      + '<div class="noteText">'+a.note+'</div></div>';
+  });
+  G.loads.forEach(function(l){
+    var acts = '';
+    if (l.status==='asking') { acts += '<button class="go" onclick="act(\''+l.id+'\',\'on\')">On</button>'; if (l.deadline>G.t) acts += '<button class="later" onclick="act(\''+l.id+'\',\'later\')">Later</button>'; acts += '<button onclick="act(\''+l.id+'\',\'off\')">Off</button>'; }
+    else if (l.status==='on') acts += '<button onclick="act(\''+l.id+'\',\'off\')">'+(l.kind!=='firm'&&l.deadline>G.t?'Pause':'Turn off')+'</button>';
+    else if (l.status==='queued') acts += '<button class="go" onclick="act(\''+l.id+'\',\'on\')">Start now</button><button onclick="act(\''+l.id+'\',\'off\')">Cancel</button>';
+    var w = effW(l), wl = fmtW(w,L.unit) + (w!==l.w ? '<br><span style="font-size:12px;color:var(--ink-2)">trimmed</span>' : '');
+    hh += '<div class="load '+l.status+'" id="L-'+l.id+'"><button class="glyph" onclick="toggleNote(\''+l.id+'\')" aria-label="Why it behaves this way"><svg class="ic"><use href="#'+l.icon+'"/></svg></button>'
+      + '<div class="name">'+l.name+'<span class="kind '+l.kind+'">'+KINDS[l.kind].label+'</span></div><div class="meta" id="meta-'+l.id+'">'+metaText(l)+'</div><div class="w">'+wl+'</div>'
+      + (acts ? '<div class="acts">'+acts+'</div>' : '') + '<div class="noteText">'+l.note+'<br><i>'+KINDS[l.kind].tip+'</i><br><span style="font-size:12px">Tap the icon again to close.</span></div></div>';
+  });
+  el('loads').innerHTML = hh;
+}
+function renderPowers(){
+  var L=G.L, hh='';
+  if (G.bat) {
+    var m = G.bat.mode;
+    hh += '<div class="power"><svg class="ic"><use href="#i-battery"/></svg><div><div class="t">Battery</div><div class="gauge"><i id="bat-g" style="width:'+Math.round(100*G.bat.stored/L.battery.e)+'%"></i></div><div class="s" id="bat-s"></div></div>'
+      + '<div class="modes"><button class="'+(m==='charge'?'on':'')+'" onclick="setBat(\'charge\')" aria-label="Charge"><svg class="ic"><use href="#i-down"/></svg></button><button class="'+(m==='hold'?'on':'')+'" onclick="setBat(\'hold\')" aria-label="Hold"><svg class="ic"><use href="#i-hold"/></svg></button><button class="'+(m==='discharge'?'on':'')+'" onclick="setBat(\'discharge\')" aria-label="Discharge"><svg class="ic"><use href="#i-up"/></svg></button></div></div>';
+  }
+  if (G.dr) {
+    hh += '<div class="power"><svg class="ic"><use href="#i-bolt"/></svg><div><div class="t">Demand response</div><div class="s">Trim enrolled AC 40% for 2 h, once</div></div><button class="btn sm '+(G.dr.used?'soft':'sun')+'" id="dr-b" style="margin-left:auto" onclick="callDR()">'+(G.dr.used?'Used':'Call it')+'</button></div>';
+  }
+  el('powers').innerHTML = hh;
+}
+
+/* ---------- scene ---------- */
+function lerpHex(a,b,t){ var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16); var r=Math.round(((A>>16)&255)*(1-t)+((B>>16)&255)*t),g=Math.round(((A>>8)&255)*(1-t)+((B>>8)&255)*t),bb=Math.round((A&255)*(1-t)+(B&255)*t); return '#'+((1<<24)+(r<<16)+(g<<8)+bb).toString(16).slice(1); }
+var SKY=[[h(5),'#3B2E5A'],[h(6,30),'#F7B5A0'],[h(9),'#BFE3F5'],[h(16),'#BFE3F5'],[h(18,30),'#F7B5A0'],[h(20,30),'#7B5FA6'],[h(22),'#3B2E5A'],[h(24),'#3B2E5A']];
+function skyAt(t){ for(var i=0;i<SKY.length-1;i++){ if(t>=SKY[i][0]&&t<=SKY[i+1][0]) return lerpHex(SKY[i][1],SKY[i+1][1],(t-SKY[i][0])/(SKY[i+1][0]-SKY[i][0])); } return SKY[0][1]; }
+function renderScene(pct){
+  var t=G.t, sky=skyAt(t), W=400, H=150;
+  var day = t>=h(6)&&t<=h(20), f=(t-h(6))/(h(20)-h(6)), sx = 30+f*(W-60), sy = 110-Math.sin(Math.PI*Math.max(0,Math.min(1,f)))*85;
+  var lit = pct>0.05, glow = pct>0.9 ? '#FF6B5B' : '#FFE39A';
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scene"><rect width="'+W+'" height="'+H+'" fill="'+sky+'"/>';
+  if (day) s += '<circle cx="'+sx.toFixed(0)+'" cy="'+sy.toFixed(0)+'" r="14" fill="#FFC54D"/>'; else s += '<circle cx="330" cy="34" r="10" fill="#FFF3C9"/><circle cx="60" cy="28" r="1.5" fill="#fff"/><circle cx="120" cy="50" r="1.2" fill="#fff"/><circle cx="240" cy="22" r="1.5" fill="#fff"/>';
+  s += '<rect y="118" width="'+W+'" height="32" fill="#7CC28F"/>';
+  var sc = G.L.scene;
+  if (sc==='plot') {
+    var p = G.L.plot, pad=18, fbp;
+    if (p) { var sc2 = Math.min((W-2*pad-60)/p.w, (118-pad-6)/p.h), pw=p.w*sc2, ph=p.h*sc2; fbp = {x:(W-pw)/2, y:118-ph-6, w:pw, h:ph};
+      s += '<path d="'+p.pts.map(function(q,i){ return (i?'L':'M')+(fbp.x+q[0]*sc2).toFixed(1)+' '+(fbp.y+q[1]*sc2).toFixed(1); }).join('')+'Z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2" stroke-linejoin="round"/>'; }
+    else { fbp = {x:110, y:34, w:180, h:78}; s += '<rect x="'+fbp.x+'" y="'+fbp.y+'" width="'+fbp.w+'" height="'+fbp.h+'" rx="8" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/>'; }
+    if (G.L.solar) s += '<rect x="'+(fbp.x+fbp.w*0.6).toFixed(1)+'" y="'+(fbp.y+fbp.h*0.06).toFixed(1)+'" width="'+(fbp.w*0.3).toFixed(1)+'" height="'+(fbp.h*0.2).toFixed(1)+'" rx="2" fill="#2B5D8C" opacity=".85"/>';
+    var items = [].concat(G.always.map(function(a){ return {base:a.id.split('_')[0], icon:a.icon, name:a.name, uid:a.uid, st:'on'}; }), G.loads.map(function(l){ return {base:l.id.split('_')[0], icon:l.icon, name:l.name, uid:l.uid, st:l.status}; }));
+    var auto = placeItems(items, fbp.w, fbp.h, 0, G.L.plot);
+    items.forEach(function(it, i){
+      var pp = G.L.pos[it.uid], cx = pp ? fbp.x+pp[0]*fbp.w : fbp.x+auto[i].x, cy = pp ? fbp.y+pp[1]*fbp.h : fbp.y+auto[i].y;
+      cx = Math.max(10, Math.min(W-10, cx)); cy = Math.max(10, Math.min(H-10, cy));
+      var fill = it.st==='on' ? glow : (it.st==='asking' ? '#FFC54D' : (it.st==='queued' ? '#CDEFE0' : '#EAE6F5'));
+      s += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="'+fill+'" stroke="#2B2141" stroke-width="1.2"/><svg x="'+(cx-4).toFixed(1)+'" y="'+(cy-4).toFixed(1)+'" width="8" height="8" viewBox="0 0 24 24" stroke="#2B2141" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#'+it.icon+'"/></svg>';
+    });
+    if (G.bat) s += '<rect x="'+(fbp.x+fbp.w+8).toFixed(1)+'" y="'+(fbp.y+fbp.h-22).toFixed(1)+'" width="22" height="18" rx="3" fill="'+(G.bat.mode==='discharge'?'#6FD1A8':'#CDEFE0')+'" stroke="#2B2141" stroke-width="1.5"/>';
+  } else if (sc==='strip') {
+    s += '<rect x="60" y="84" width="280" height="40" rx="10" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/>';
+    for (var i=0;i<6;i++){ var on = G.loads[i] && G.loads[i].status==='on'; s += '<circle cx="'+(95+i*42)+'" cy="104" r="9" fill="'+(on?glow:'#EAE6F5')+'" stroke="#2B2141" stroke-width="2"/>'; if(on) s+='<rect x="'+(89+i*42)+'" y="60" width="12" height="22" rx="3" fill="#2B2141"/>'; }
+    s += '<path d="M60 104H20" stroke="#2B2141" stroke-width="3"/>';
+  } else if (sc==='kitchen') {
+    s += '<rect x="30" y="70" width="340" height="50" rx="6" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><rect x="40" y="40" width="46" height="80" rx="6" fill="#EAE6F5" stroke="#2B2141" stroke-width="2"/><rect x="47" y="60" width="32" height="2" fill="#2B2141"/>';
+    var kids=['coffee','kettle','toaster','micro','blender','dish'];
+    kids.forEach(function(id,i){ var l=G.loads.filter(function(x){return x.id===id})[0]; var on=l&&l.status==='on'; s+='<rect x="'+(100+i*44)+'" y="46" width="34" height="24" rx="5" fill="'+(on?glow:'#EAE6F5')+'" stroke="#2B2141" stroke-width="2"/>'; });
+  } else if (sc==='house' || sc==='solar') {
+    s += '<path d="M120 118V70l70-40 70 40v48z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><path d="M110 74l80-46 80 46" fill="none" stroke="#2B2141" stroke-width="3"/>';
+    if (sc==='solar') s += '<path d="M150 62l34-20 22 12-34 20z" fill="#2B5D8C" stroke="#2B2141" stroke-width="1.5"/><path d="M186 42l16-9 22 12-16 9z" fill="#2B5D8C" stroke="#2B2141" stroke-width="1.5"/><rect x="278" y="92" width="26" height="26" rx="4" fill="#6FD1A8" stroke="#2B2141" stroke-width="2"/>';
+    s += '<rect x="140" y="80" width="22" height="20" rx="3" fill="'+(lit?glow:'#EAE6F5')+'" stroke="#2B2141" stroke-width="2"/><rect x="218" y="80" width="22" height="20" rx="3" fill="'+(lit?glow:'#EAE6F5')+'" stroke="#2B2141" stroke-width="2"/><rect x="178" y="90" width="24" height="28" rx="3" fill="#2B2141"/>';
+    var ev = G.loads.filter(function(x){return x.id==='ev'})[0]; s += '<path d="M40 112l6-14h34l6 14v6H40z" fill="'+(ev&&ev.status==='on'?glow:'#B9A9E6')+'" stroke="#2B2141" stroke-width="2"/><circle cx="50" cy="118" r="4" fill="#2B2141"/><circle cx="76" cy="118" r="4" fill="#2B2141"/>';
+  } else if (sc==='street') {
+    for (var k=0;k<5;k++){ var x=40+k*70; s+='<path d="M'+x+' 118V86l25-18 25 18v32z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><rect x="'+(x+16)+'" y="92" width="18" height="14" rx="2" fill="'+(pct>0.15*(k+1)?glow:'#EAE6F5')+'" stroke="#2B2141" stroke-width="1.5"/>'; }
+    s += '<rect x="360" y="40" width="4" height="78" fill="#2B2141"/><rect x="348" y="52" width="28" height="22" rx="3" fill="'+(pct>0.9?'#FF6B5B':'#8A8A9A')+'" stroke="#2B2141" stroke-width="2"/><path d="M20 62Q190 80 348 58" fill="none" stroke="#2B2141" stroke-width="1.5"/>';
+  } else if (sc==='feeder') {
+    s += '<path d="M40 118V70h40v48z" fill="#EAE6F5" stroke="#2B2141" stroke-width="2"/><path d="M52 70V56M68 70V56" stroke="#2B2141" stroke-width="3"/>';
+    s += '<path d="M110 118V90l14-8v8l14-8v8l14-8v36z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><rect x="118" y="70" width="6" height="14" fill="#2B2141"/>';
+    s += '<rect x="180" y="66" width="34" height="52" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/>'; for (var r=0;r<3;r++) for (var c2=0;c2<2;c2++) s+='<rect x="'+(186+c2*14)+'" y="'+(72+r*14)+'" width="8" height="8" fill="'+(lit?glow:'#EAE6F5')+'"/>';
+    for (var q=0;q<3;q++){ var hx=240+q*44; s+='<path d="M'+hx+' 118V96l16-12 16 12v22z" fill="#FFFDF8" stroke="#2B2141" stroke-width="2"/><rect x="'+(hx+10)+'" y="100" width="12" height="10" fill="'+(lit?glow:'#EAE6F5')+'"/>'; }
+    s += '<rect x="360" y="94" width="30" height="24" rx="3" fill="'+(G.bat&&G.bat.mode==='discharge'?'#6FD1A8':'#CDEFE0')+'" stroke="#2B2141" stroke-width="2"/>';
+    s += '<path d="M70 40L40 118M70 40l30 78M55 60h30" stroke="#2B2141" stroke-width="2" fill="none"/><path d="M70 40Q200 30 360 50" fill="none" stroke="#2B2141" stroke-width="1.5"/>';
+  }
+  s += '</svg>';
+  el('scene').innerHTML = s;
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html, keep){ el('sheet').innerHTML = html; el('modal').className='modal on'; el('modal').onclick = keep ? null : function(e){ if (e.target===el('modal')) closeSheet(); }; }
+function closeSheet(){ el('modal').className='modal'; }
+function openNotes(){
+  var hh = '<h2>Field notes</h2><div class="sub">Every idea in the game, in both vocabularies.</div><div class="notes">';
+  NOTES.forEach(function(n){ hh += '<div class="note"><b>'+n[0]+'</b><div class="d">'+n[1]+'</div><div class="g" style="margin-top:6px"><b style="font-size:14px;color:var(--ink)">'+n[2]+'</b> '+n[3]+'</div></div>'; });
+  hh += '</div><div class="row"><button class="btn sun" onclick="closeSheet()">Back</button></div>';
+  openSheet(hh);
+}
+
+renderHome(); show('s-splash');
+</script>
+</body>
+</html>
