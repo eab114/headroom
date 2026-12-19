@@ -1376,14 +1376,27 @@ function fetchJSON(url, ms){
   return fetch(url, ctl ? {signal:ctl.signal} : {}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).finally(function(){ clearTimeout(tm); });
 }
 function setInfo(msg, err){ var i = el('b-info'); i.textContent = msg; i.title = msg; i.className = 'msg'+(err?' err':''); }
+var LOOK = {busy:false};
+function roomCount(){ return B.plan ? B.plan.floors.reduce(function(s,f){ return s + f.mods.length; }, 0) : 0; }
+/* Look up button and Enter key. A found address brings its own outline, so a plan that has rooms asks first. */
 function lookupAddress(){
-  var q = (B.addr||'').trim();
+  if (LOOK.busy) return;
+  var q = (B.addr||'').trim(), n = B.started ? roomCount() : 0;
   if (!q) { setInfo('Type an address first.', true); return; }
-  var btn = el('b-look'); btn.disabled = true; btn.textContent = 'Looking';
+  if (!n) { runLookup(); return; }
+  openSheet('<h2>Look up a new address?</h2><p class="body">A found address brings its own outline. The '+(n===1?'room':n+' rooms')+' on your plan will be removed and the service size reset. Your appliances stay.</p><p class="body">If nothing is found, your building stays as it is. Undo brings the old one back if you change your mind.</p><div class="row"><button class="btn soft" onclick="closeSheet()">Keep my building</button><button class="btn sun" onclick="closeSheet();runLookup()">Look up</button></div>', true);
+  /* focus goes to the safe choice, one tick later so the Enter that opened the sheet cannot also press it */
+  var keep = el('sheet').querySelector('button'); if (keep) setTimeout(function(){ keep.focus(); }, 0);
+}
+/* Nothing in the building changes until a footprint is in hand: see setPlot(). */
+function runLookup(){
+  var q = (B.addr||'').trim();
+  if (LOOK.busy || !q) return;
+  var btn = el('b-look'); LOOK.busy = true; btn.disabled = true; btn.textContent = 'Looking';
   setInfo('Finding '+q+'…');
   fetchJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&polygon_geojson=1&extratags=1&addressdetails=1&q='+encodeURIComponent(q))
   .then(function(res){
-    if (!res || !res.length) throw new Error('No match for that address.');
+    if (!res || !res.length) { var miss = new Error('no match'); miss.say = 'No match for that address.'; throw miss; }
     var r = res[0], lat=+r.lat, lon=+r.lon;
     var f = {ring: ringFrom(r.geojson), tags: r.extratags||{}, label: shortName(r), lat:lat, lon:lon, ways:[]};
     setInfo('Found the address. Mapping the buildings around it…');
@@ -1391,9 +1404,14 @@ function lookupAddress(){
       .then(function(o){ f.ways = (o.elements||[]).filter(function(w){ return w.geometry && w.geometry.length>3; }).map(function(w){ return {ring: w.geometry.map(function(p){ return [p.lon,p.lat]; }), tags: w.tags||{}}; }); return f; })
       .catch(function(){ return f; });
   })
-  .then(function(f){ setPlot(f); })
-  .catch(function(e){ setInfo((e.name==='AbortError' ? 'The map service took too long.' : e.message)+' Using a generic box.', true); B.plot=null; B.plan=null; renderBuild(); })
-  .finally(function(){ btn.disabled=false; btn.textContent='Look up'; });
+  .then(plotFrom)
+  .then(setPlot, lookupFailed)
+  .finally(function(){ LOOK.busy = false; btn.disabled=false; btn.textContent='Look up'; });
+}
+/* A lookup that fails leaves the building exactly as it was. */
+function lookupFailed(e){
+  var why = (e && e.say) || (e && e.name==='AbortError' ? 'The map service took too long.' : 'The map service is not answering.');
+  setInfo(why + (B.started ? ' Your building is unchanged.' : ' Try again, or start with a blank lot.'), true);
 }
 function shortName(r){ var a = r.address||{}; var s = [ (a.house_number?a.house_number+' ':'')+(a.road||''), a.city||a.town||a.village||a.suburb||'' ].filter(Boolean).join(', '); return s || (r.display_name||'').split(',').slice(0,2).join(','); }
 function ringFrom(gj){
@@ -1410,28 +1428,37 @@ function toLocal(ring, o){
 function ringArea(pts){ var a=0; for (var i=0;i<pts.length;i++){ var j=(i+1)%pts.length; a += pts[i][0]*pts[j][1]-pts[j][0]*pts[i][1]; } return a/2; }
 function inRing(pt, ring){ var x=pt[0], y=pt[1], c=false; for (var i=0,j=ring.length-1;i<ring.length;j=i++){ var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1]; if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 function levelsOf(tags, sqft){ var lv = parseInt(tags['building:levels'],10); if (!(lv>0)) { var hgt = parseFloat(tags.height); lv = hgt>0 ? Math.max(1, Math.round(hgt/3.2)) : (sqft>2600 ? 2 : 1); } return Math.min(lv, 60); }
-function setPlot(f){
+/* Works out the footprint from a lookup result. Changes nothing. */
+function plotFrom(f){
   var ring = f.ring, tags = f.tags||{}, pt=[f.lon,f.lat];
   if (!ring || ring.length<3) {
+    ring = null;
     var hit = f.ways.filter(function(w){ return inRing(pt, w.ring); })[0];
     if (!hit && f.ways.length) { var bd=1e9; f.ways.forEach(function(w){ var c=centroidLL(w.ring), d=Math.pow((c.lon-f.lon)*Math.cos(f.lat*Math.PI/180),2)+Math.pow(c.lat-f.lat,2); if (d<bd){bd=d;hit=w;} }); if (bd > Math.pow(30/111320,2)) hit=null; }
     if (hit) { ring = hit.ring; tags = hit.tags; }
   }
-  pushUndo();
-  if (!ring) { B.plot = {label:f.label, none:true}; renderBuild(); setInfo('Found '+f.label+', but no building outline is on file. Using a generic box.'); return; }
+  if (!ring) return {label:f.label, none:true};
   var o = centroidLL(ring), loc = toLocal(ring, o).pts, m2 = Math.abs(ringArea(loc)), sqft = Math.round(m2*10.7639/10)*10, lv = levelsOf(tags, sqft);
+  if (!(m2 >= 1)) return {label:f.label, none:true};
   var xs = loc.map(function(p){return p[0];}), ys = loc.map(function(p){return p[1];});
   var minx=Math.min.apply(null,xs), maxx=Math.max.apply(null,xs), miny=Math.min.apply(null,ys), maxy=Math.max.apply(null,ys);
   var norm = function(pts){ return pts.map(function(p){ return [ +(p[0]-minx).toFixed(2), +(p[1]-miny).toFixed(2) ]; }); };
   var tc = [ (minx+maxx)/2, (miny+maxy)/2 ];
   var hood = f.ways.filter(function(w){ var c = centroidLL(w.ring), l = toLocal([[c.lon,c.lat]], o).pts[0]; return !inRing(l, loc) && Math.abs(l[0]-tc[0])<150 && Math.abs(l[1]-tc[1])<150; })
     .map(function(w){ var lp = toLocal(w.ring, o).pts; return {pts: norm(lp), levels: levelsOf(w.tags, Math.abs(ringArea(lp))*10.7639)}; }).slice(0, 220);
-  B.plot = { label:f.label, pts: norm(loc), w:+(maxx-minx).toFixed(2), h:+(maxy-miny).toFixed(2), sqft:sqft, levels:lv, type:tags.building||'', hood:hood };
   var total = sqft*lv;
-  B.cap = total < 1100 ? 8000 : (total < 2600 ? 12000 : 24000);
-  B.floor = 0; if (T) T.framed = false; B.wiz = {levels:lv}; makePlan(); B.pos = {}; B.edit = true; B.selRoom = null; B.started = true;
+  return { label:f.label, tags:tags, cap: total < 1100 ? 8000 : (total < 2600 ? 12000 : 24000),
+    plot: { label:f.label, pts: norm(loc), w:+(maxx-minx).toFixed(2), h:+(maxy-miny).toFixed(2), sqft:sqft, levels:lv, type:tags.building||'', hood:hood } };
+}
+/* Puts a found footprint in place. The only step of a lookup that changes the building, and it can be undone. */
+function setPlot(c){
+  if (c.none) { setInfo('Found '+c.label+', but no building outline is on file.'+(B.started ? ' Your building is unchanged.' : ' Start with a blank lot and shape it.'), true); return; }
+  var pl = c.plot, tags = c.tags;
+  pushUndo();
+  B.plot = pl; B.cap = c.cap;
+  B.floor = 0; if (T) T.framed = false; B.wiz = {levels:pl.levels}; makePlan(); B.pos = {}; B.edit = true; B.selRoom = null; B.started = true;
   renderBuild();
-  setInfo('Found '+f.label+'. Footprint about '+sqft.toLocaleString()+' sq ft, '+lv+(lv===1?' story':' stories')+(tags.building && tags.building!=='yes' ? ', '+tags.building : '')+', '+hood.length+(hood.length===1?' neighbor':' neighbors')+' mapped. Service set to '+fmtW(B.cap,'kW')+' from the size; change it if you know better. Rooms start blank: add them from the palette. Map data © OpenStreetMap contributors.');
+  setInfo('Found '+pl.label+'. Footprint about '+pl.sqft.toLocaleString()+' sq ft, '+pl.levels+(pl.levels===1?' story':' stories')+(tags.building && tags.building!=='yes' ? ', '+tags.building : '')+', '+pl.hood.length+(pl.hood.length===1?' neighbor':' neighbors')+' mapped. Service set to '+fmtW(B.cap,'kW')+' from the size; change it if you know better. Rooms start blank: add them from the palette. Map data © OpenStreetMap contributors.');
 }
 var GENERIC_PLOT = {label:'Blank lot', pts:[[0,0],[12.2,0],[12.2,9.1],[0,9.1]], w:12.2, h:9.1, sqft:1200, levels:1, hood:[], generic:true};
 function effPlot(){
